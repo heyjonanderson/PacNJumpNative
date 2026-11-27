@@ -30,7 +30,7 @@ static unsigned char *pack_read(const char *name, size_t *size) {
 }
 static int pack_has(const char *name) { for (int i = 0; i < PKN; i++) if (!strcmp(PK[i].name, name)) return 1; return 0; }
 
-#ifdef PNJ_N3DS
+#if defined(PNJ_N3DS) || defined(PNJ_WIIU)
 #include <sys/stat.h>
 #endif
 /* Where the pack and the save file live. Windows and Linux: next to the program when that folder is writable (everything stays in one
