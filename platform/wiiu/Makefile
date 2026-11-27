@@ -30,7 +30,7 @@ $(BUILD)/pacnjump.rpx: $(BUILD)/pnj.elf
 	elf2rpl $< $@
 
 $(BUILD)/pacnjump.wuhb: $(BUILD)/pacnjump.rpx
-	wuhbtool $< $@ --name="Pac'N-Jump" --short-name="Pac'N-Jump" --author="Jon Anderson"
+	wuhbtool $< $@ --name="Pac'N-Jump" --short-name="Pac'N-Jump" --author="Jon Anderson" --icon=../../packaging/wiiu/icon.png --tv-image=../../packaging/wiiu/tv.png --drc-image=../../packaging/wiiu/drc.png
 
 clean:
 	rm -rf $(BUILD)
