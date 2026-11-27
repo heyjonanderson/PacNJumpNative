@@ -48,7 +48,11 @@ static const char *data_dir(void) {
     mkdir("sdmc:/3ds", 0777); mkdir("sdmc:/3ds/pacnjump", 0777);
     return data_base;
 #endif
-#if !defined(__ANDROID__) && !defined(__APPLE__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_DC)
+#ifdef PNJ_WIIU
+    snprintf(data_base, sizeof data_base, "%s", PNJ_WIIU_DATA);        /* a fixed folder on the SD card; the Makefile says where, the host test build uses ./ */
+    return data_base;
+#endif
+#if !defined(__ANDROID__) && !defined(__APPLE__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_DC) && !defined(PNJ_WIIU)
     const char *bp = SDL_GetBasePath();
     if (bp) {
         char t[700]; snprintf(t, sizeof t, "%spnj.tmp", bp);

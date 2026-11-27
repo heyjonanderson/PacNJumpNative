@@ -11,11 +11,13 @@
  */
 #ifdef PNJ_DC
 #include "../dc/dc_sdl.h"            /* KallistiOS has no SDL3: a small stand-in for the calls used here, and the PVR drawing layer */
+#elif defined(PNJ_WIIU)
+#include "../wiiu/wiiu_sdl.h"        /* the Wii U has SDL2 only (wiiu-sdl2): SDL3's spellings over it */
 #else
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #endif
-#ifdef PNJ_DC
+#if defined(PNJ_DC) || defined(PNJ_WIIU)
 #define PNJ_NOIMPORT 1               /* no APK import on the console: the web builder makes the pack */
 #endif
 #ifdef PNJ_N3DS
@@ -411,6 +413,16 @@ static void draw_import(SDL_Renderer *r) { (void)r; }
 #ifndef __ANDROID__
 static void draw_drop_hint(SDL_Renderer *r) {                /* no game data yet */
     SDL_SetRenderDrawColor(r, 0, 0, 0, 255); SDL_RenderClear(r);
+#ifdef PNJ_WIIU
+    { char path[160]; snprintf(path, sizeof path, "%s", data_dir());
+      for (char *c = path; *c; c++) if (*c >= 'a' && *c <= 'z') *c -= 32;
+      tf_text(r, "GAME DATA NOT FOUND", 160, 150, 2, 255, 224, 122);
+      tf_text(r, "PNJ.PACK BELONGS IN", 160, 190, 2, 255, 224, 122);
+      tf_text(r, path, 160, 226, 1, 255, 255, 255);
+      tf_text(r, "THE WEB BUILDER MAKES IT FROM", 160, 280, 1, 170, 170, 190);
+      tf_text(r, "YOUR OWN ANDROID APK", 160, 300, 1, 170, 170, 190); }
+    return;
+#endif
 #ifdef PNJ_DC
     tf_text(r, "GAME DATA NOT FOUND", 160, 150, 2, 255, 224, 122);
     tf_text(r, "PNJ.PACK BELONGS ON", 160, 190, 2, 255, 224, 122);
@@ -452,9 +464,14 @@ static void draw_drop_hint(SDL_Renderer *r) {                /* no game data yet
 
 #if !defined(PNJ_N3DS) && !defined(PNJ_DC)
 /* ---------- renderer and HDR state ---------- */
+#ifdef PNJ_WIIU
+static int hdr_possible = 0;                                /* SDL2: no HDR output */
+#else
 static int hdr_possible = 1;                                /* 0 once a renderer would not give us linear output (no HDR backend on this system) */
+#endif
 static SDL_Renderer *make_renderer(SDL_Window *win, int want_hdr) {
     SDL_Renderer *r = NULL;
+#ifndef PNJ_WIIU
     if (want_hdr && hdr_possible) {
         SDL_PropertiesID p = SDL_CreateProperties();
         SDL_SetPointerProperty(p, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, win);
@@ -465,6 +482,7 @@ static SDL_Renderer *make_renderer(SDL_Window *win, int want_hdr) {
             SDL_Log("hdr: renderer '%s' has no linear output, using SDR", SDL_GetRendererName(r)); SDL_DestroyRenderer(r); r = NULL; hdr_possible = 0;
         } else if (!r) { SDL_Log("hdr: could not make an HDR renderer: %s", SDL_GetError()); hdr_possible = 0; }
     }
+#endif
     if (!r) { r = SDL_CreateRenderer(win, NULL); if (r) SDL_SetRenderVSync(r, 1); }
     if (!r) r = SDL_CreateRenderer(win, "software");
     if (r) SDL_Log("renderer: %s%s", SDL_GetRendererName(r), want_hdr && hdr_possible ? " (linear output, HDR requested)" : "");
@@ -472,12 +490,16 @@ static SDL_Renderer *make_renderer(SDL_Window *win, int want_hdr) {
 }
 /* every frame: is the display in HDR mode right now, and how far above SDR white does it go? */
 static void hdr_poll(SDL_Renderer *r) {
+#ifdef PNJ_WIIU
+    (void)r; return;
+#else
     SDL_PropertiesID p = SDL_GetRendererProperties(r);
     int on = SV.hdr && SDL_GetBooleanProperty(p, SDL_PROP_RENDERER_HDR_ENABLED_BOOLEAN, false);
     hdr_headroom = on ? SDL_GetFloatProperty(p, SDL_PROP_RENDERER_HDR_HEADROOM_FLOAT, 1.0f) : 1.0f;
     hdr_active = on && hdr_headroom > 1.0f;
     hdr_play = hdr_active ? 1.0f + (fminf(hdr_headroom, 4.0f) - 1.0f) * 0.85f : 1.0f;
     hdr_gain = hdr_play;
+#endif
 }
 /* --hdrtest: a row of white patches at 1x, 1.5x, 2x, 3x and 4x SDR white. On an HDR display the patches step up in brightness until the display runs out. */
 static void draw_hdrtest(SDL_Renderer *r) {
@@ -1029,6 +1051,9 @@ int main(int argc, char *argv[]) {
     if (windowed) start_fs = 0;
 #if defined(PNJ_N3DS) || defined(PNJ_DC)
     SDL_Window *win = SDL_CreateWindow("Pac'N-Jump", 320, 480, 0);
+#elif defined(PNJ_WIIU)
+    SDL_Window *win = SDL_CreateWindow("Pac'N-Jump", 1280, 720, 0);                 /* the TV's size; the GamePad shows the same picture */
+    if (!win) { fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
 #elif defined(__vita__)
     SDL_Window *win = SDL_CreateWindow("Pac'N-Jump", 960, 544, SDL_WINDOW_FULLSCREEN);
     if (!win) { fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
