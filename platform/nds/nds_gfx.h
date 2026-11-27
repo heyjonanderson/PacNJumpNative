@@ -41,6 +41,7 @@ static pnj_tex *nds_tex(int i) { pnj_tex *t = &nds_texs[i & 31]; if (!t->w) { t-
 typedef struct { uint8_t tex, pad; int16_t x, y, w, h; uint16_t dw, dh, tile0, ntile; } nd_cell;      /* 18 bytes, as in the file */
 typedef struct { uint16_t px, py, w, h, ox, oy, pal, pad; } nd_tile;                                    /* 16 bytes */
 static struct { int stage; int ncell, ntile, npal; nd_cell *cell; nd_tile *tile; unsigned char *blob; int16_t hash[1024]; } NP = { -1, 0, 0, 0, NULL, NULL, NULL, { 0 } };
+static int nds_loading;                                     /* 1 while the "loading" frames are drawn with the old page: what it lacks is expected, so it is not counted as a miss */
 static unsigned nds_misses;                                   /* rectangles asked for and not in the page (nothing is drawn for them) */
 static unsigned nd_hash(int tex, int x, int y, int w, int h) { unsigned v = (unsigned)tex * 73856093u ^ (unsigned)x * 19349663u ^ (unsigned)y * 83492791u ^ (unsigned)w * 2971215073u ^ (unsigned)h * 433494437u; return (v ^ (v >> 13)) & 1023; }
 
@@ -49,6 +50,8 @@ static void nq_upload(const unsigned char *pix, const uint16_t *pal, int npal);
 static void nq_quad(const float *p, int textured, float u0, float v0, float u1, float v1, int pal, int r, int g, int b, int a);
 
 static unsigned char *pack_read(const char *name, size_t *size);        /* pack.h */
+static int nds_page_loaded(void) { return NP.cell != NULL; }
+static int nds_page_stage(void) { return NP.stage; }
 /* Loads the page for a stage (0-based) if it is not the one in video memory. Returns 1 when a page is ready. */
 static int nds_page_set(int stage) {
     if (stage == NP.stage) return NP.cell != NULL;
@@ -142,6 +145,7 @@ static void pnj_draw_tex(pnj_gfx *g, pnj_tex *t, const SDL_FRect *src, const SDL
     }
     if (!c) c = nd_find(t->id, (int)src->x, (int)src->y, sw, sh, &subx, &suby);
     if (!c) {
+        if (nds_loading) return;
 #ifdef PNJ_NDS_HOST
         { static FILE *mf; static int tried; if (!tried) { tried = 1; const char *mp = getenv("PNJ_NDS_MISSLOG"); if (mp) mf = fopen(mp, "a"); }
           if (mf) { fprintf(mf, "%d %d %d %d %d\n", t->id, (int)src->x, (int)src->y, sw, sh); fflush(mf); } }

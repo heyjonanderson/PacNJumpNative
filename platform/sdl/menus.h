@@ -141,6 +141,12 @@ static void save_load(void) {
 #define N3C 0
 #define HISC 1.0
 #endif
+/* DS: only the lower half of the field (rows 240..479) is under the stylus, so every control sits there. DSY(pc, ds) picks the y for the DS; the rest keep theirs. */
+#ifdef PNJ_NDS
+#define DSY(pc, ds) (ds)
+#else
+#define DSY(pc, ds) (pc)
+#endif
 /* ---------- drawing helpers ---------- */
 static void sprdst(SDL_Renderer *r, int id, double dx, double dy, double dw, double dh, int rgb) {
     const pnj_sprite *s = spr_at(id);
@@ -304,8 +310,21 @@ static void draw_help(SDL_Renderer *r) {
     int sp = HELP[help_page].spr;
     if (sp) spr(r, sp, 0, 0, 0, 160, 130, 0, sp == 18 || sp == 19 ? 1.6 : 1.3, 1, 0, 1, 1, 1);
     else for (int i = 0; i < 4; i++) spr(r, 151 + i, 0, 0, 0, 80 + i * 53, 130, 0, 1.2, 1, 0, 1, 1, 1);
+#ifdef PNJ_NDS
+    {                                                        /* the DS shows the field at 0.8, so the text is bigger and wrapped again to fit (the game's own breaks suit size 9) */
+        char buf[256], line[40]; snprintf(buf, sizeof buf, "%s", HELP[help_page].body);
+        for (char *c = buf; *c; c++) if (*c == '\n') *c = ' ';
+        int ln = 0, n = 0; line[0] = 0;
+        for (char *w = strtok(buf, " "); ; w = strtok(NULL, " ")) {
+            int l = w ? (int)strlen(w) : 0;
+            if (!w || (n && n + 1 + l > 26)) { if (n) fit_text(r, line, 160, 196 + ln * 24, 14, 308, 0xffffff, 0); ln++; n = 0; line[0] = 0; if (!w) break; }
+            if (n + l + 2 < (int)sizeof line) { if (n) line[n++] = ' '; memcpy(line + n, w, (size_t)l + 1); n += l; }
+        }
+    }
+#else
     char buf[256]; snprintf(buf, sizeof buf, "%s", HELP[help_page].body);
     int ln = 0; for (char *p = strtok(buf, "\n"); p; p = strtok(NULL, "\n"), ln++) fit_text(r, p, 160, 222 + ln * 22, 9, 308, 0xffffff, 0);
+#endif
     char b[16]; snprintf(b, sizeof b, "%d / 9", help_page + 1); ftext(r, b, 160, 405, 11, 0xaaaaaa, 0, 1);
     SPR(r, 66, 223, 448); hit_add(186, 410, 70, 70, H_PREV);
     SPR(r, 67, 289, 448); hit_add(256, 410, 64, 70, H_NEXT);
@@ -385,10 +404,10 @@ static void draw_menu(SDL_Renderer *r) {
 #else
         static const char *const items[5] = { "PLAY GAME", "RECORD", "OPTION", "HELP", "ACHIEVEMENTS" };
         static const int ids[5] = { H_PLAY, H_RECORD, H_OPTION, H_HELP, H_ACH };
-        enum { NITEMS = 5, ITEM_Y = 180, ITEM_DY = 45 };
+        enum { NITEMS = 5, ITEM_Y = DSY(180, 266), ITEM_DY = 45 };
 #endif
         for (int i = 0; i < NITEMS; i++) btn(r, items[i], 10, ITEM_Y + ITEM_DY * i - 19, 300, 38, ids[i], menu_fill(ids[i], i == 0 ? 0xffe07a : 0xb4b4d2), 16, 0);
-        spr(r, 15, 0, 0, 0, 160, 436, 0, 0.8, 1, 0, 1, 1, 1); spr(r, 16, 0, 0, 0, 160, 466, 0, 0.8, 1, 0, 1, 1, 1);
+        spr(r, 15, 0, 0, 0, 160, DSY(436, 190), 0, 0.8, 1, 0, 1, 1, 1); spr(r, 16, 0, 0, 0, 160, DSY(466, 222), 0, 0.8, 1, 0, 1, 1, 1);
         break; }
     case UI_STAGES: {
         shade(r, 140);
@@ -398,8 +417,8 @@ static void draw_menu(SDL_Renderer *r) {
         ftext(r, STAGE_NAMES[sel_stage], 160, 100, sel_stage == 6 ? 17 : 22, 0xffffff, 0, 1);
         spr(r, 83 + sel_stage, 0, 0, 0, 160, 210, 0, 1, ready ? 1 : 0.3, 0, 1, 1, 1);
         spr(r, 61, 0, 0, 0, 59, 321, 0, HISC, 1, 0, 1, 1, 1); digits_right(r, SV.top[sel_stage][0], 240, 305); SPR(r, 59, 268, 330);
-        SPR(r, 66, 34, 210); hit_add(0, 170, 66, 80, H_PREV);
-        SPR(r, 67, 286, 210); hit_add(254, 170, 66, 80, H_NEXT);
+        SPR(r, 66, 34, DSY(210, 268)); hit_add(0, DSY(170, 228), 66, 80, H_PREV);
+        SPR(r, 67, 286, DSY(210, 268)); hit_add(254, DSY(170, 228), 66, 80, H_NEXT);
         spr(r, 68, 0, 0, 0, 160, 410, 0, 1, ready ? 1 : 0.35, 0, 1, 1, 1); hit_add(92, 372, 136, 76, H_START);
         backbtn(r);
         break; }
@@ -432,7 +451,7 @@ static void draw_menu(SDL_Renderer *r) {
 #else
         const int rows = 2;                                     /* the Dreamcast has no touch screen, so its Controls page (virtual pad, touch UI) is left out */
 #endif
-        int y = rows == 3 ? 120 : 150;
+        int y = rows == 3 ? 120 : DSY(150, 262);
         btn(r, "SOUND", 60, y, 200, 56, H_O_SND, menu_fill(H_O_SND, 0xb4b4d2), 18, 0); y += 80;
 #ifdef PNJ_HAS_VIDEO
         btn(r, "VIDEO", 60, y, 200, 56, H_O_VID, menu_fill(H_O_VID, 0xb4b4d2), 18, 0); y += 80;
@@ -445,12 +464,12 @@ static void draw_menu(SDL_Renderer *r) {
     case UI_OPT_SOUND: {
         shade(r, scene ? 200 : 155);
         ftext(r, "SOUND", 160, 48, 22, 0xffe07a, 0, 1);
-        ftext(r, "SOUND EFFECTS", 20, 124, 11, row_rgb(H_SFXT, 0xaaaaaa), 1, 1);
-        btn(r, SV.sfx_on ? "ON" : "OFF", 14, 126, 70, 38, H_SFXT, SV.sfx_on ? 0xffe07a : 0x777777, 13, 0);
-        slider(r, 110, 145, 180, SV.sfx_vol, SV.sfx_on, H_SFXS);
-        ftext(r, "BACKGROUND MUSIC", 20, 214, 11, row_rgb(H_MUST, 0xaaaaaa), 1, 1);
-        btn(r, SV.mus_on ? "ON" : "OFF", 14, 216, 70, 38, H_MUST, SV.mus_on ? 0xffe07a : 0x777777, 13, 0);
-        slider(r, 110, 235, 180, SV.mus_vol, SV.mus_on, H_MUSS);
+        ftext(r, "SOUND EFFECTS", 20, DSY(124, 270), 11, row_rgb(H_SFXT, 0xaaaaaa), 1, 1);
+        btn(r, SV.sfx_on ? "ON" : "OFF", 14, DSY(126, 272), 70, 38, H_SFXT, SV.sfx_on ? 0xffe07a : 0x777777, 13, 0);
+        slider(r, 110, DSY(145, 291), 180, SV.sfx_vol, SV.sfx_on, H_SFXS);
+        ftext(r, "BACKGROUND MUSIC", 20, DSY(214, 350), 11, row_rgb(H_MUST, 0xaaaaaa), 1, 1);
+        btn(r, SV.mus_on ? "ON" : "OFF", 14, DSY(216, 352), 70, 38, H_MUST, SV.mus_on ? 0xffe07a : 0x777777, 13, 0);
+        slider(r, 110, DSY(235, 371), 180, SV.mus_vol, SV.mus_on, H_MUSS);
         backbtn(r);
         break; }
     case UI_OPT_VIDEO: {                                        /* desktop only; the hub has no entry for it elsewhere */
@@ -491,22 +510,22 @@ static void draw_menu(SDL_Renderer *r) {
     case UI_OPT_CTRL: {
         shade(r, scene ? 200 : 155);
         ftext(r, "CONTROLS", 160, 48, 22, 0xffe07a, 0, 1);
-        ftext(r, "TOUCH UI", 20, 119, 11, row_rgb(H_TOUCHUI, 0xaaaaaa), 1, 1);
-        btn(r, touchui_name(SV.touchui), 150, 98, 164, 38, H_TOUCHUI, menu_fill(H_TOUCHUI, 0xb4b4d2), 10, 0);
-        ftext(r, SV.analog ? "ANALOG PAD" : "DIGITAL PAD", 30, 191, 15, 0xffffff, 1, 1);
-        SPR(r, 66, 204, 184); hit_add(172, 162, 62, 44, H_CTRL);
-        SPR(r, 67, 269, 184); hit_add(238, 162, 62, 44, H_CTRL);
-        if (SV.analog) { ftext(r, "ANALOG-STYLE VIRTUAL CONTROL PAD.", 14, 228, 8, 0xcccccc, 1, 1); ftext(r, "THE SLIDE BAR RESPONDS ANYWHERE.", 14, 244, 8, 0xcccccc, 1, 1); }
+        ftext(r, "TOUCH UI", 20, DSY(119, 263), 11, row_rgb(H_TOUCHUI, 0xaaaaaa), 1, 1);
+        btn(r, touchui_name(SV.touchui), 150, DSY(98, 244), 164, 38, H_TOUCHUI, menu_fill(H_TOUCHUI, 0xb4b4d2), 10, 0);
+        ftext(r, SV.analog ? "ANALOG PAD" : "DIGITAL PAD", 30, DSY(191, 313), 15, 0xffffff, 1, 1);
+        SPR(r, 66, 204, DSY(184, 306)); hit_add(172, DSY(162, 284), 62, 44, H_CTRL);
+        SPR(r, 67, 269, DSY(184, 306)); hit_add(238, DSY(162, 284), 62, 44, H_CTRL);
+        if (SV.analog) { ftext(r, "ANALOG-STYLE VIRTUAL CONTROL PAD.", 14, DSY(228, 220), 8, 0xcccccc, 1, 1); ftext(r, "THE SLIDE BAR RESPONDS ANYWHERE.", 14, DSY(244, 236), 8, 0xcccccc, 1, 1); }
         else {
-            ftext(r, "DIGITAL-STYLE VIRTUAL CONTROL PAD.", 14, 228, 8, 0xcccccc, 1, 1);
-            btn(r, SV.snappy ? "ON" : "OFF", 14, 262, 70, 38, H_SNAP, SV.snappy ? 0xffe07a : 0x777777, 13, 0);
-            ftext(r, "SNAPPY DIGITAL RESPONSE", 96, 285, 10, row_rgb(H_SNAP, 0xffffff), 1, 1);
+            ftext(r, "DIGITAL-STYLE VIRTUAL CONTROL PAD.", 14, DSY(228, 220), 8, 0xcccccc, 1, 1);
+            btn(r, SV.snappy ? "ON" : "OFF", 14, DSY(262, 330), 70, 38, H_SNAP, SV.snappy ? 0xffe07a : 0x777777, 13, 0);
+            ftext(r, "SNAPPY DIGITAL RESPONSE", 96, DSY(285, 353), 10, row_rgb(H_SNAP, 0xffffff), 1, 1);
         }
 #if defined(PNJ_DESKTOP) || defined(PNJ_VITA)
         btn(r, "KEYS", 60, 340, 200, 44, H_KEYS, menu_fill(H_KEYS, 0xb4b4d2), 13, 0);
 #endif
 #if defined(PNJ_N3DS) || defined(PNJ_NDS)
-        btn(r, SV.pad[ACT_OK] == SDL_GAMEPAD_BUTTON_EAST ? "B: OK  A: BACK" : "A: OK  B: BACK", 60, 340, 200, 44, H_ABSWAP, menu_fill(H_ABSWAP, 0xb4b4d2), 11, 0);
+        btn(r, SV.pad[ACT_OK] == SDL_GAMEPAD_BUTTON_EAST ? "B: OK  A: BACK" : "A: OK  B: BACK", 60, DSY(340, 368), 200, 44, H_ABSWAP, menu_fill(H_ABSWAP, 0xb4b4d2), 11, 0);
 #endif
         backbtn(r);
         break; }
@@ -559,7 +578,7 @@ static void draw_pause(SDL_Renderer *r) {
 #ifdef PNJ_HAS_QUIT
     enum { Y0 = 180, DY = 40 };
 #else
-    enum { Y0 = 195, DY = 45 };
+    enum { Y0 = DSY(195, 290), DY = 45 };
 #endif
     int y = N3C ? 182 : Y0; const int dy = N3C ? 42 : DY;
     btn(r, "HELP", 60, y - 19, 200, 38, H_P_HELP, menu_fill(H_P_HELP, 0xb4b4d2), 16, 0); y += dy;

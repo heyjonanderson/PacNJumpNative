@@ -634,15 +634,25 @@ static void draw_current(SDL_Renderer *rr) {
 static void present_frame(SDL_Renderer *rr) {
     if (!need_data) {                                    /* the page for the stage on screen: the one being played, or the one picked in the menus */
         int scene = ui_mode == UI_PLAY || ui_mode == UI_OVER || (is_opt(ui_mode) && opt_back == UI_PLAY) || (ui_mode == UI_HELP && help_back == UI_PLAY);
-        nds_page_set(scene ? G.stage : sel_stage);
+        int want = scene ? G.stage : sel_stage;
+        if (nds_page_loaded() && want != nds_page_stage()) {                  /* loading a page takes a moment: say so first (two frames, one per screen; the old page still holds the font) */
+            nds_loading = 1;
+            for (int k = 0; k < 2; k++) {
+                pnj_gfx_begin(rr); draw_current(rr);
+                ftext(rr, "LOADING...", 160, 210, 18, 0xffffff, 0, 1); ftext(rr, "LOADING...", 160, 352, 18, 0xffffff, 0, 1);
+                pnj_gfx_end(rr);
+            }
+            nds_loading = 0;
+        }
+        nds_page_set(want);
     }
     pnj_gfx_begin(rr);
     draw_current(rr);
     pnj_gfx_end(rr);
 }
 static void mouse_field(SDL_Window *w, SDL_Renderer *rr, float x, float y, float *lx, float *ly) { (void)w; (void)rr; *lx = x; *ly = y; }
-static void finger_field(SDL_Window *w, SDL_Renderer *rr, float nx, float ny, float *lx, float *ly) {      /* nx, ny: 0..1 over the touch screen, which is the lower half of the field */
-    (void)w; (void)rr; *lx = nx * PNJ_W; *ly = PNJ_H / 2.0f + ny * (PNJ_H / 2.0f);
+static void finger_field(SDL_Window *w, SDL_Renderer *rr, float nx, float ny, float *lx, float *ly) {      /* nx, ny: 0..1 over the touch screen, which is the lower half of the field (the upper half after L + Select) */
+    (void)w; (void)rr; *lx = nx * PNJ_W; *ly = (nds_swap ? 0.0f : PNJ_H / 2.0f) + ny * (PNJ_H / 2.0f);
 }
 #else
 /* ---------- 3DS: one renderer, two screens ---------- */
