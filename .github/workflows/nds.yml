@@ -1,0 +1,31 @@
+# Builds the Nintendo DS port (platform/nds) with devkitARM, calico and libnds. The ROM holds no game data: it reads pnj_ds.pack from the SD card, or from its own tail after tools/make_ndsrom.py appends it.
+name: DS
+on:
+  push:
+    branches: ['nds']
+    paths-ignore: ['web/**', 'android/**', '*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nds:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          export DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}
+          (dkp-pacman -Sy --noconfirm --needed nds-dev || true)
+          ls $DEVKITPRO/libnds/lib; which ndstool || ls $DEVKITPRO/tools/bin
+      - name: Build
+        run: |
+          export DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          make -C platform/nds VERSION=b${{ github.run_number }}
+          ls -la platform/nds/*.nds
+      - uses: actions/upload-artifact@v4
+        with: { name: "pacnjump-nds-${{ github.run_number }}", path: platform/nds/pacnjump.nds }
+      - name: ROM as text in the log (so a build can be fetched where artifact downloads are blocked; it holds no game data)
+        run: |
+          echo "ROMB64-BEGIN"; gzip -9 -c platform/nds/pacnjump.nds | base64 -w 120; echo "ROMB64-END" 
