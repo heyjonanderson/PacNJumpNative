@@ -36,6 +36,9 @@
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
 #define STBI_NO_STDIO
+#ifdef PNJ_WIIU
+#define STBI_NO_THREAD_LOCALS       /* elf2rpl cannot relocate thread-local variables */
+#endif
 #include "stb_image.h"
 
 #include "../../core/pnj_core.h"
