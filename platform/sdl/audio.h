@@ -63,6 +63,9 @@ typedef struct { char name[32]; unsigned char *ogg; size_t n; short *pcm; Uint32
 static void (*boot_cb)(const char *what);                    /* set while a loading screen is up (Dreamcast): called after each piece of audio is loaded */
 static int mus_pinned(const char *t) { return !strcmp(t, "bgm1") || !strcmp(t, "wakawaka"); }    /* menu music and the power-up jingle stay in memory, so the menus never read the disc */
 static mus_ent MC[4]; static mus_ent *mus_cur; static int mc_next;
+/* The stage music is parked, not closed, while the power-up jingle plays: its decoder (or PCM position) stays where it was and goes back in when the jingle ends. */
+static stb_vorbis *held_vb; static mus_ent *held_cur; static short *held_pcm; static Uint32 held_frames, held_pos; static char held_name[32];
+static void mus_held_drop(void) { if (held_vb) stb_vorbis_close(held_vb); held_vb = 0; held_cur = 0; held_pcm = 0; held_frames = held_pos = 0; held_name[0] = 0; }   /* audio locked by the caller */
 static void mus_ent_free(mus_ent *e) { free(e->ogg); SDL_free(e->pcm); memset(e, 0, sizeof *e); }
 static mus_ent *mus_find(const char *track) {
     for (int i = 0; i < 4; i++) if (MC[i].name[0] && !strcmp(MC[i].name, track)) return &MC[i];
@@ -83,11 +86,12 @@ static int mus_fetch(const char *track, mus_ent *o) {        /* slow part: file 
     free(d); return ok;
 }
 static mus_ent *mus_insert(const mus_ent *src) {             /* audio locked by the caller; never evicts the entry that is playing */
-    int i = mc_next; for (int k = 0; k < 4; k++, i = (i + 1) & 3) if (&MC[i] != mus_cur && !MC[i].pin) break;
+    int i = mc_next; for (int k = 0; k < 4; k++, i = (i + 1) & 3) if (&MC[i] != mus_cur && &MC[i] != held_cur && !MC[i].pin) break;
     mc_next = (i + 1) & 3; mus_ent_free(&MC[i]); MC[i] = *src; MC[i].pin = mus_pinned(src->name); return &MC[i];
 }
 static void audio_music_stop(void) {                         /* audio locked by the caller */
     if (mus_vb) { stb_vorbis_close(mus_vb); mus_vb = 0; }
+    mus_held_drop();
     mus_cur = 0; mus_pcm = 0; mus_frames = mus_pos = 0; mus_name[0] = 0;
 }
 static void audio_music_flush(void) {                        /* a new pack arrived: forget everything cached */
@@ -98,13 +102,25 @@ static void audio_music_flush(void) {                        /* a new pack arriv
 /* a track is audio/<name>.ogg, or audio/<name>.wav. If it is not in the pack the current music keeps playing. */
 static void audio_music_open(const char *track) {            /* main thread only; call with the audio NOT locked */
     if (!track[0]) { SDL_LockAudioStream(aud_stream); audio_music_stop(); SDL_UnlockAudioStream(aud_stream); return; }
+    if (held_cur && !strcmp(track, held_name)) {             /* the jingle is over: the stage music carries on from where it was */
+        SDL_LockAudioStream(aud_stream);
+        if (mus_vb) { stb_vorbis_close(mus_vb); mus_vb = 0; }
+        mus_cur = held_cur; mus_pcm = held_pcm; mus_frames = held_frames; mus_pos = held_pos; mus_vb = held_vb;
+        snprintf(mus_name, sizeof mus_name, "%s", held_name);
+        held_vb = 0; held_cur = 0; held_pcm = 0; held_frames = held_pos = 0; held_name[0] = 0;
+        SDL_UnlockAudioStream(aud_stream); return;
+    }
     mus_ent *e = mus_find(track), tmp; stb_vorbis *vb = 0;
     if (!e) { if (!mus_fetch(track, &tmp)) return; }
     const mus_ent *src = e ? e : &tmp;
     if (src->ogg) { int err = 0; vb = stb_vorbis_open_memory(src->ogg, (int)src->n, &err, 0); if (!vb) { if (!e) free(tmp.ogg); return; } }
     SDL_LockAudioStream(aud_stream);
+    int park = !strcmp(track, "wakawaka") && mus_cur && mus_name[0] && !mus_pinned(mus_name) && !held_cur;     /* a stage track gives way to the jingle */
+    if (!park) mus_held_drop();
     if (!e) e = mus_insert(&tmp);
-    if (mus_vb) { stb_vorbis_close(mus_vb); mus_vb = 0; }
+    if (park) { held_cur = mus_cur; held_vb = mus_vb; held_pcm = mus_pcm; held_frames = mus_frames; held_pos = mus_pos; snprintf(held_name, sizeof held_name, "%s", mus_name); }
+    else if (mus_vb) stb_vorbis_close(mus_vb);
+    mus_vb = 0;
     mus_cur = e; mus_pcm = e->pcm; mus_frames = e->frames; mus_pos = 0; mus_vb = vb;
     snprintf(mus_name, sizeof mus_name, "%s", track);
     SDL_UnlockAudioStream(aud_stream);

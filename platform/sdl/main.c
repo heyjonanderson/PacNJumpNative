@@ -1016,8 +1016,13 @@ int main(int argc, char *argv[]) {
         int ok = 0, n = 0; for (int i = 1; i < 32; i++) if (SFXB[i].buf) ok++; n = ok;
         audio_music("bgm3"); audio_play(PNJ_SFX_JUMP); audio_play(PNJ_SFX_EAT3); SDL_Delay(700);
         printf("audiotest dev=%u sfx loaded=%d music=%s vb=%p\n", (unsigned)aud_dev, n, mus_name, (void *)mus_vb);
+        int before = mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1;
         audio_music("wakawaka"); SDL_Delay(300);
         printf("audiotest jingle: now=%s pcm_frames=%u (stage music keeps playing if the jingle is not in the pack)\n", mus_name, (unsigned)mus_frames);
+        audio_music("bgm3"); SDL_Delay(100);
+        printf("audiotest resume: now=%s offset before the jingle=%d, after=%d (a restart would read about 4400)\n", mus_name, before, mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1);
+        audio_music("wakawaka"); SDL_Delay(100); audio_music(""); audio_music("bgm3"); SDL_Delay(100);
+        printf("audiotest stop in between: offset=%d (restarts from the top)\n", mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1);
         SDL_Quit(); return 0;
     }
 #ifndef PNJ_DC
