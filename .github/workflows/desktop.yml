@@ -3,7 +3,7 @@
 name: Desktop
 on:
   push:
-    branches: [main, sdl3, dreamcast]
+    branches: [main, sdl3, dreamcast, next]
     paths-ignore: ['web/**', 'android/**', '*.md']
     tags: ['v*']
   pull_request:

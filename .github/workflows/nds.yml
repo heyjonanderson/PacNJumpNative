@@ -2,7 +2,7 @@
 name: DS
 on:
   push:
-    branches: ['nds']
+    branches: ['nds', next]
     paths-ignore: ['web/**', 'android/**', '*.md']
   workflow_dispatch:
 permissions:

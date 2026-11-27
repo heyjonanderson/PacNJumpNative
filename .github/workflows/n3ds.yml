@@ -2,7 +2,7 @@
 name: 3DS
 on:
   push:
-    branches: ['3ds', main]
+    branches: ['3ds', main, next]
     paths-ignore: ['web/**', 'android/**', '*.md']
     tags: ['v*']
   workflow_dispatch:

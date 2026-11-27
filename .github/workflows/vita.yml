@@ -2,7 +2,7 @@
 name: Vita
 on:
   push:
-    branches: [vita, main]
+    branches: [vita, main, next]
     paths-ignore: ['web/**', 'android/**', '*.md']
     tags: ['v*']
   workflow_dispatch:
