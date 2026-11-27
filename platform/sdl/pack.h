@@ -32,12 +32,19 @@ static unsigned char *pack_read(const char *name, size_t *size) {
 }
 static int pack_has(const char *name) { for (int i = 0; i < PKN; i++) if (!strcmp(PK[i].name, name)) return 1; return 0; }
 
-#if defined(PNJ_N3DS) || defined(PNJ_NDS)
+#if defined(PNJ_N3DS) || defined(PNJ_NDS) || defined(PNJ_WIIU)
 #include <sys/stat.h>
 #endif
 /* Where the pack and the save file live. Windows and Linux: next to the program when that folder is writable (everything stays in one
    folder, nothing in AppData), otherwise the per-user data folder. macOS, Android, iOS and Vita always use the per-user folder (the app bundle is not a place to write). */
 static char data_base[600];
+#ifdef PNJ_WIIU
+#ifdef PNJ_WIIU_HOST
+static const char *const wiiu_dirs[] = { PNJ_WIIU_DATA, NULL };       /* the PC test build */
+#else
+static const char *const wiiu_dirs[] = { "fs:/vol/external01/wiiu/apps/pnj/", "/vol/external01/wiiu/apps/pnj/", "wiiu/apps/pnj/", NULL };
+#endif
+#endif
 static const char *data_dir(void) {
     static int done; if (done) return data_base; done = 1;
 #ifdef PNJ_DC
@@ -54,7 +61,19 @@ static const char *data_dir(void) {
     mkdir("sdmc:/3ds", 0777); mkdir("sdmc:/3ds/pacnjump", 0777);
     return data_base;
 #endif
-#if !defined(__ANDROID__) && !defined(__APPLE__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_DC) && !defined(PNJ_NDS)
+#ifdef PNJ_WIIU
+    /* a fixed folder on the SD card (the first one that can be written to; the paths wut gives the SD card differ by setup, so a few are tried) */
+#ifndef PNJ_WIIU_HOST
+    mkdir("fs:/vol/external01/wiiu/apps/pnj", 0777);
+#endif
+    for (int i = 0; wiiu_dirs[i]; i++) {
+        char t[700]; snprintf(t, sizeof t, "%spnj.tmp", wiiu_dirs[i]);
+        FILE *f = fopen(t, "wb"); if (f) { fclose(f); remove(t); snprintf(data_base, sizeof data_base, "%s", wiiu_dirs[i]); return data_base; }
+    }
+    snprintf(data_base, sizeof data_base, "%s", wiiu_dirs[0]);
+    return data_base;
+#endif
+#if !defined(__ANDROID__) && !defined(__APPLE__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_DC) && !defined(PNJ_NDS) && !defined(PNJ_WIIU)
     const char *bp = SDL_GetBasePath();
     if (bp) {
         char t[700]; snprintf(t, sizeof t, "%spnj.tmp", bp);
@@ -116,6 +135,11 @@ static int pack_find(const char *arg) {
     static const char *const nwhere[] = { "", "/pacnjump/", "/", "fat:/pacnjump/", "sd:/pacnjump/", NULL };
     for (int i = 0; nwhere[i]; i++) { char pp[64]; snprintf(pp, sizeof pp, "%spnj_ds.pack", nwhere[i]); if (pack_open(pp)) { snprintf(data_base, sizeof data_base, "%s", nwhere[i]); data_dir(); return 1; } }
     return pack_scan_roms();
+#endif
+#ifdef PNJ_WIIU
+    if (arg && pack_open(arg)) return 1;
+    for (int i = 0; wiiu_dirs[i]; i++) { char p[700]; snprintf(p, sizeof p, "%spnj.pack", wiiu_dirs[i]); if (pack_open(p)) return 1; }
+    return pack_open("fs:/vol/content/pnj.pack") || pack_open("/vol/content/pnj.pack");      /* or packed into the .wuhb itself */
 #endif
     if (arg && pack_open(arg)) return 1;
     const char *e = getenv("PNJ_PACK"); if (e && pack_open(e)) return 1;

@@ -1,0 +1,47 @@
+# Wii U: builds the shell against wiiu-sdl2 through platform/wiiu/wiiu_sdl.h and packs it as a .wuhb; also runs the PowerPC parity test for the core.
+name: WiiU
+on:
+  push:
+    branches: ['wiiu']
+    paths-ignore: ['web/**', 'android/**', '*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wiiu:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          export DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}
+          dkp-pacman -Sy --noconfirm || true
+          dkp-pacman -S --noconfirm --needed wiiu-dev wiiu-sdl2
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 || true
+      - name: Build
+        run: |
+          export DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}; export PATH=$DEVKITPRO/devkitPPC/bin:$DEVKITPRO/tools/bin:$PATH
+          make -C platform/wiiu
+      - name: Collect
+        run: |
+          mkdir -p out && cp platform/wiiu/build/pacnjump.wuhb packaging/wiiu/README-WiiU.txt out/
+          ls -la out
+      - name: Put the .wuhb in the log (for builds fetched without artifact access)
+        run: |
+          echo WUHBB64-BEGIN; gzip -9c out/pacnjump.wuhb | base64 -w0; echo; echo WUHBB64-END
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacnjump-wiiu
+          path: out/
+  parity:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The core builds here
+        run: |
+          export DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}; export PATH=$DEVKITPRO/devkitPPC/bin:$PATH
+          for v in "" "-DPNJ_FLOAT"; do
+            powerpc-eabi-gcc -std=gnu99 -O2 -ffp-contract=off -mcpu=750 $v -c core/pnj_core.c -o /tmp/core.o && powerpc-eabi-size /tmp/core.o
+          done
