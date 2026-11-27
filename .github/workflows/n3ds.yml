@@ -27,7 +27,7 @@ jobs:
           export DEVKITARM=$DEVKITPRO/devkitARM
           apt-get install -y --no-install-recommends python3
           git clone https://github.com/Cellenseres/OpenDSP /tmp/opendsp
-          git -C /tmp/opendsp checkout a15c8615c1659f34bfb2b38df69a9860f4cc7080
+          git -C /tmp/opendsp checkout 8c8b308d3005de2ed340df42bd819c234962d690
           make -C /tmp/opendsp/library install
           ls $DEVKITPRO/portlibs/3ds/lib | grep opendsp
       - name: Version

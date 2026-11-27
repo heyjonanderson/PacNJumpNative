@@ -1023,6 +1023,15 @@ int main(int argc, char *argv[]) {
         printf("audiotest resume: now=%s offset before the jingle=%d, after=%d (a restart would read about 4400)\n", mus_name, before, mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1);
         audio_music("wakawaka"); SDL_Delay(100); audio_music(""); audio_music("bgm3"); SDL_Delay(100);
         printf("audiotest stop in between: offset=%d (restarts from the top)\n", mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1);
+        audio_music("#pause"); SDL_Delay(100);
+        printf("audiotest pause: now=%s vb=%p (silent)\n", mus_name[0] ? mus_name : "(none)", (void *)mus_vb);
+        int pb = held_vb ? stb_vorbis_get_sample_offset(held_vb) : -1;
+        audio_music("bgm3"); SDL_Delay(100);
+        printf("audiotest unpause: now=%s offset at pause=%d, after=%d\n", mus_name, pb, mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1);
+        audio_music("wakawaka"); SDL_Delay(100); audio_music("#pause"); SDL_Delay(50); audio_music("wakawaka"); SDL_Delay(50); audio_music("bgm3"); SDL_Delay(100);
+        printf("audiotest pause during the jingle: now=%s offset=%d (stage music kept its place)\n", mus_name, mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1);
+        audio_music("#pause"); audio_music(""); audio_music("bgm3");
+        printf("audiotest pause then death: offset=%d (restarts)\n", mus_vb ? stb_vorbis_get_sample_offset(mus_vb) : -1);
         SDL_Quit(); return 0;
     }
 #ifndef PNJ_DC
@@ -1224,7 +1233,7 @@ int main(int argc, char *argv[]) {
         interp_t = (float)(acc / step_ms); if (interp_t > 1.0f) interp_t = 1.0f;
 #endif
         { char tr[16]; snprintf(tr, sizeof tr, "bgm%d", cur_stage + 2);
-          audio_music(ui_mode == UI_OVER ? "" : ui_mode != UI_PLAY ? "bgm1" : (paused || G.p.dead) ? "" : G.p.power ? "wakawaka" : tr); }
+          audio_music(ui_mode == UI_OVER ? "" : ui_mode != UI_PLAY ? "bgm1" : G.p.dead ? "" : paused ? "#pause" : G.p.power ? "wakawaka" : tr); }
         orient_apply(win, r);
         present_frame(r);
     }

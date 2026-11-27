@@ -102,6 +102,15 @@ static void audio_music_flush(void) {                        /* a new pack arriv
 /* a track is audio/<name>.ogg, or audio/<name>.wav. If it is not in the pack the current music keeps playing. */
 static void audio_music_open(const char *track) {            /* main thread only; call with the audio NOT locked */
     if (!track[0]) { SDL_LockAudioStream(aud_stream); audio_music_stop(); SDL_UnlockAudioStream(aud_stream); return; }
+    if (!strcmp(track, "#pause")) {                          /* paused: stage music goes quiet where it is and carries on at resume; a playing jingle is just cut */
+        SDL_LockAudioStream(aud_stream);
+        if (mus_cur && !strcmp(mus_name, "wakawaka")) { if (mus_vb) { stb_vorbis_close(mus_vb); mus_vb = 0; } mus_cur = 0; mus_pcm = 0; mus_frames = mus_pos = 0; mus_name[0] = 0; }
+        else if (mus_cur && mus_name[0] && !mus_pinned(mus_name) && !held_cur) {
+            held_cur = mus_cur; held_vb = mus_vb; held_pcm = mus_pcm; held_frames = mus_frames; held_pos = mus_pos; snprintf(held_name, sizeof held_name, "%s", mus_name);
+            mus_vb = 0; mus_cur = 0; mus_pcm = 0; mus_frames = mus_pos = 0; mus_name[0] = 0;
+        } else if (mus_cur) audio_music_stop();
+        SDL_UnlockAudioStream(aud_stream); return;
+    }
     if (held_cur && !strcmp(track, held_name)) {             /* the jingle is over: the stage music carries on from where it was */
         SDL_LockAudioStream(aud_stream);
         if (mus_vb) { stb_vorbis_close(mus_vb); mus_vb = 0; }
@@ -116,7 +125,7 @@ static void audio_music_open(const char *track) {            /* main thread only
     if (src->ogg) { int err = 0; vb = stb_vorbis_open_memory(src->ogg, (int)src->n, &err, 0); if (!vb) { if (!e) free(tmp.ogg); return; } }
     SDL_LockAudioStream(aud_stream);
     int park = !strcmp(track, "wakawaka") && mus_cur && mus_name[0] && !mus_pinned(mus_name) && !held_cur;     /* a stage track gives way to the jingle */
-    if (!park) mus_held_drop();
+    if (!park && !(held_cur && !strcmp(track, "wakawaka"))) mus_held_drop();       /* the stage music stays parked when the jingle starts again after a pause */
     if (!e) e = mus_insert(&tmp);
     if (park) { held_cur = mus_cur; held_vb = mus_vb; held_pcm = mus_pcm; held_frames = mus_frames; held_pos = mus_pos; snprintf(held_name, sizeof held_name, "%s", mus_name); }
     else if (mus_vb) stb_vorbis_close(mus_vb);
@@ -204,7 +213,7 @@ static void audio_play(int slot) {
 static void audio_music(const char *track) {            /* "" = stop; no-op if already playing */
     if (!aud_stream || !strcmp(track, mus_want)) return;
     snprintf(mus_want, sizeof mus_want, "%s", track);
-    if (!strcmp(track, mus_name)) return;                 /* already playing it (e.g. the jingle was missing and the stage music carried on) */
+    if (track[0] && !strcmp(track, mus_name)) return;    /* already playing it (e.g. the jingle was missing and the stage music carried on) */
     audio_music_open(track);
 }
 static void audio_pause(int p) { if (aud_stream) { if (p) SDL_PauseAudioStreamDevice(aud_stream); else SDL_ResumeAudioStreamDevice(aud_stream); } }
