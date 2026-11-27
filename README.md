@@ -60,6 +60,8 @@ You need the Android version of the game, a file called `com.namcobandaigames.pa
 | [Linux and Steam Deck](#linux-and-steam-deck) | [`PacNJump-<version>-Linux-x64.tar.gz`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | 64-bit Linux |
 | [Nintendo 3DS](#nintendo-3ds) | [`PacNJump-<version>-3DS.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A 3DS with custom firmware |
 | [PS Vita](#ps-vita) | [`PacNJump-<version>-Vita.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A Vita with custom firmware |
+| [Wii U](#wii-u) | [`PacNJump-<version>-WiiU.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A Wii U with Aroma. New, not tested on a console yet |
+| [Nintendo DS](#nintendo-ds) | Built from your APK with the tools in this repo, no download yet | A DS or DSi with a flashcart. New, not tested on a DS yet |
 | [Sega Dreamcast](#sega-dreamcast) | The [Dreamcast page](https://heyjonanderson.github.io/PacNJumpNative/dreamcast.html) builds a disc image from your APK | Works on an emulator, or an ODE on a real console. Untested on burned disc, but should work! |
 
 The downloads are all on the [latest release](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) page, under Assets.
@@ -109,6 +111,24 @@ You need a Vita running custom firmware (the [Vita Hacks Guide](https://vita.hac
 3. Copy your APK into `ux0:data/jon/pnj/`. The game finds it by itself and imports it, which takes up to a minute the first time.
 4. To play with the Vita turned on its side, open Options > Video and set SCREEN ROTATION. Both sticks steer.
 
+#### Wii U
+
+You need a Wii U running [Aroma](https://aroma.foryour.cafe/). This port is new and has not been tried on a console yet, so expect rough edges.
+
+1. On a computer, run the Windows, Mac or Linux build once and drop your APK on its window (or run it with `--import your.apk`). That writes `pnj.pack` next to the program.
+2. Unzip `PacNJump-<version>-WiiU.zip` and copy `pacnjump.wuhb` to `sd:/wiiu/apps/` on the SD card.
+3. Make the folder `sd:/wiiu/apps/pnj/` and copy `pnj.pack` into it.
+4. Start Pac'N-Jump from the Aroma menu. The TV and the GamePad show the same picture, and the GamePad touch screen works like a phone screen. D-pad or left stick steers, A confirms, B goes back, and Plus pauses.
+
+#### Nintendo DS
+
+You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs. This port is new and has not been tried on a DS yet. It is not on the release page, because the game data has to be cut down for the DS from your own APK with a few Python tools (they need numpy, Pillow, gcc and ffmpeg).
+
+1. `python3 tools/make_pack.py your.apk` writes `pnj.pack`. Then `python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack` makes the DS data.
+2. Get `pacnjump.nds` from the latest DS run on the repo's Actions tab. It holds no game data.
+3. Either copy `pnj_ds.pack` next to the ROM on the flashcart, or make a single file with `python3 tools/make_ndsrom.py pacnjump.nds pnj_ds.pack pacnjump_full.nds` and copy that.
+4. Everything is on the touch screen. L + Select swaps the two screens.
+
 #### Sega Dreamcast
 
 1. On a computer, open the [Dreamcast page](https://heyjonanderson.github.io/PacNJumpNative/dreamcast.html), drop your APK on it, and wait a minute or two. Download `PacNJump.cdi` when it finishes.
@@ -128,10 +148,12 @@ You need a Vita running custom firmware (the [Vita Hacks Guide](https://vita.hac
 
 | Platform | Tested on | Not tested yet |
 | --- | --- | --- |
-| Android | An LG G8 | Other phones, foldables and two-screen phones |
+| Android | An LG G8 | Tilt steering, other phones, foldables and two-screen phones |
 | Windows, macOS, Linux | Windows with HDR, a Mac, a Linux VM | Steam Deck |
 | Nintendo 3DS | New 3DS XL (with stereo 3D) and the Azahar emulator | Original 3DS and 2DS |
-| PS Vita | A real Vita and Vita3K | |
+| PS Vita | A real Vita and Vita3K | Tilt steering |
+| Wii U | Built by CI and checked against the desktop build on a PC | Everything on a console |
+| Nintendo DS | Built by CI and run in a PC test harness | Everything on a DS |
 | Sega Dreamcast | A real console with a MODE, in progressive and interlaced video on CRTs, and Flycast. VMU saves work | Burned discs and PAL consoles |
 
 Reports from other hardware are welcome. Open an [issue](https://github.com/heyjonanderson/PacNJumpNative/issues).
@@ -157,6 +179,7 @@ The game is played by steering left and right. On a phone you drag a finger, on 
 
 - Keyboard: arrows or WASD, Enter or Space to select, P to pause, Esc to go back (quit on the title screen), R to restart, 1-8 to pick a stage, F11 or Alt+Enter for fullscreen. Everything except R, 1-8 and F11 can be remapped in Options > Controls > KEYS (two keys and one pad button per action).
 - Mouse: click buttons, drag to steer.
+- Tilt (Android and Vita): Options > Controls > TILT steers by tilting the device, and follows the screen when it is rotated.
 - Touch: one finger steers. Two fingers hold left and right like the phone's digital pad. Mac trackpads count as a mouse, not touch.
 - Gamepad: d-pad or left stick, A to confirm, B to go back, Start to pause.
 - Title and game over screens: any key, button, click or tap continues. The prompt says "TOUCH SCREEN" or "PRESS ANYTHING" depending on the last input you used.
@@ -219,6 +242,8 @@ platform/sdl/    SDL3 shell: main.c (render, input), menus.h, audio.h, pack.h (f
                  import.h (APK to pack), aac_dec.c (jingle decoder), atlas.h
 platform/n3ds/   3DS drawing (citro2d), the touch screen and the exit watchdog
 platform/dc/     Dreamcast drawing on the PVR (dc_gfx.h) and the SDL calls it stands in for (dc_sdl.h); the VMU save code is in pack.h
+platform/nds/    Nintendo DS: drawing on the 3D hardware across both screens (nds_gfx.h), ADPCM sound (nds_audio.h), and the SDL calls it stands in for (nds_sdl.h)
+platform/wiiu/   Wii U: wiiu_sdl.h puts SDL3's names over wiiu-sdl2, and the Makefile packs a .wuhb
 android/         Android Studio project (SDL Java glue, CMake into ../core, file picker activity)
 web/             the browser builders: builder.js (APK to pack to signed APK, client side), index.html, dreamcast.html, dc_pack.js, dc_disc.js, aac.wasm
 tools/           make_pack.py, dexatlas.py, gen_maps.py, parity scripts, aac_wasm/ (builds web/aac.wasm)
@@ -267,7 +292,6 @@ No art, sound, level data, sprite table or Help text. What is in the repo is the
 | --- | --- | --- |
 | Nintendo Switch | devkitA64 and libnx, the SDL shell mostly carries over | Build target, pack on the SD card, pillarboxed portrait field |
 | iOS | The SDL shell built in Xcode, import through the Files app | Xcode project, CI build, and how to distribute it (a sideload or TestFlight, since the data has to come from the player's own APK) |
-| Nintendo DS | devkitARM and libnds, two 256x192 screens stack to 256x384 | No FPU, so a fixed-point core, and art and audio cut down for 4 MB of RAM |
 | Game Boy Advance, Analogue Pocket | devkitARM, the Pocket through its GBA support | An adaptation more than a port: no FPU, tile and palette art, 240x160 landscape screen |
 | MS-DOS (486, Pentium) | DJGPP with a VESA and Sound Blaster layer | 256-color art with a palette reserved for glow, software sprites |
 | Sega Saturn | libyaul or Jo Engine | Fixed-point core, VDP1 and VDP2 setup, palettised art |
