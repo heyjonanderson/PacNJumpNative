@@ -9,6 +9,10 @@
  *   tap the pause button (top centre) to pause/resume
  *   desktop: arrows/A/D, mouse drag = analog, R restart, P pause, Esc quit
  */
+#ifdef __EMSCRIPTEN__
+#define PNJ_WEB 1                    /* the browser build (platform/web, web/play.html): SDL3's own Emscripten backend, no stand-in needed */
+#include <emscripten.h>
+#endif
 #ifdef PNJ_DC
 #include "../dc/dc_sdl.h"            /* KallistiOS has no SDL3: a small stand-in for the calls used here, and the PVR drawing layer */
 #elif defined(PNJ_NDS)
@@ -19,7 +23,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #endif
-#if defined(PNJ_DC) || defined(PNJ_NDS) || defined(PNJ_WIIU)
+#if defined(PNJ_DC) || defined(PNJ_NDS) || defined(PNJ_WIIU) || defined(PNJ_WEB)
 #define PNJ_NOIMPORT 1               /* no APK import on the console: the web builder makes the pack */
 #endif
 #if defined(PNJ_DC) || defined(PNJ_NDS)
@@ -496,14 +500,14 @@ static void draw_drop_hint(SDL_Renderer *r) {                /* no game data yet
 
 #if !defined(PNJ_N3DS) && !defined(PNJ_SHIM)
 /* ---------- renderer and HDR state ---------- */
-#ifdef PNJ_WIIU
-static int hdr_possible = 0;                                /* SDL2: no HDR output */
+#if defined(PNJ_WIIU) || defined(PNJ_WEB)
+static int hdr_possible = 0;                                /* SDL2 on the Wii U and WebGL in the browser: no HDR output */
 #else
 static int hdr_possible = 1;                                /* 0 once a renderer would not give us linear output (no HDR backend on this system) */
 #endif
 static SDL_Renderer *make_renderer(SDL_Window *win, int want_hdr) {
     SDL_Renderer *r = NULL;
-#ifndef PNJ_WIIU
+#if !defined(PNJ_WIIU) && !defined(PNJ_WEB)
     if (want_hdr && hdr_possible) {
         SDL_PropertiesID p = SDL_CreateProperties();
         SDL_SetPointerProperty(p, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, win);
@@ -930,13 +934,22 @@ static void finger_event(Uint32 type, SDL_FingerID id, double lx, double ly) {
     }
 }
 
+#ifdef PNJ_WEB
+/* The page listens for devicemotion and keeps the last reading (web/play.html); iOS reports it with the opposite sign to Android. */
+EM_JS(int, pnj_web_accel, (float *out), {
+  var a = Module.pnjAccel; if (!a) return 0;
+  var s = Module.pnjAccelSign || 1;
+  HEAPF32[out >> 2] = a[0] * s; HEAPF32[(out >> 2) + 1] = a[1] * s; HEAPF32[(out >> 2) + 2] = a[2] * s; return 1;
+});
+EM_ASYNC_JS(void, web_raf, (void), { await new Promise(function (r) { requestAnimationFrame(function () { r(); }); }); });
+#endif
 #ifdef PNJ_TILT
 /* Tilt steering. The accelerometer is opened only while the Options row is on. A finger, key, or pad press wins over it; with none held the
    reading steers (pnj_tilt_from_accel turns it into the game's direction, tate included). */
 static SDL_Sensor *tilt_sensor; static double tilt_f;
 static void tilt_sync(void) {
     if (SV.tilt && !tilt_sensor) {
-#ifdef PNJ_TILT_TEST
+#if defined(PNJ_TILT_TEST) || defined(PNJ_WEB)
         tilt_sensor = (SDL_Sensor *)1;
 #else
         if (!SDL_WasInit(SDL_INIT_SENSOR)) SDL_InitSubSystem(SDL_INIT_SENSOR);
@@ -945,7 +958,7 @@ static void tilt_sync(void) {
         SDL_free(ids);
 #endif
     } else if (!SV.tilt && tilt_sensor) {
-#ifndef PNJ_TILT_TEST
+#if !defined(PNJ_TILT_TEST) && !defined(PNJ_WEB)
         SDL_CloseSensor(tilt_sensor);
 #endif
         tilt_sensor = NULL; tilt_f = 0;
@@ -955,6 +968,8 @@ static double tilt_read(void) {
     float d[3] = { 0, 0, 0 }; int ori = SV.orient;
 #ifdef PNJ_TILT_TEST
     const char *e = getenv("PNJ_TILT_FAKE"); if (e) sscanf(e, "%f,%f", &d[0], &d[1]);
+#elif defined(PNJ_WEB)
+    if (!pnj_web_accel(d)) return 0;
 #else
     if (!SDL_GetSensorData(tilt_sensor, d, 3)) return 0;
 #ifdef __ANDROID__
@@ -1186,6 +1201,9 @@ int main(int argc, char *argv[]) {
 #elif defined(PNJ_WIIU)
     SDL_Window *win = SDL_CreateWindow("Pac'N-Jump", 1280, 720, 0);                 /* the TV's size; the GamePad shows the same picture */
     if (!win) { fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
+#elif defined(PNJ_WEB)
+    SDL_Window *win = SDL_CreateWindow("Pac'N-Jump", 480, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FILL_DOCUMENT);   /* the canvas fills the page; the field is letterboxed inside it */
+    if (!win) { fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
 #elif defined(__vita__)
     SDL_Window *win = SDL_CreateWindow("Pac'N-Jump", 960, 544, SDL_WINDOW_FULLSCREEN);
     if (!win) { fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
@@ -1221,7 +1239,7 @@ int main(int argc, char *argv[]) {
         dc_loading("DONE"); ld_note = 0; dc_audio_unhush();
     } else audio_init();
 #endif
-#if !defined(__ANDROID__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_SHIM)
+#if !defined(__ANDROID__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_SHIM) && !defined(PNJ_WEB)
     if (need_data) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Game data needed", DATA_HELP, win);
 #endif
     if (seed) start_stage(0);
@@ -1229,6 +1247,9 @@ int main(int argc, char *argv[]) {
     double acc = 0; Uint64 last = SDL_GetPerformanceCounter(); int run = 1;
     while (run) {
         SDL_Event e;
+#ifdef PNJ_WEB
+        web_raf();                                          /* one pass per display frame; the browser gets control back here */
+#endif
 #ifdef PNJ_N3DS
         pnj_n3ds_pump();                                    /* buttons, circle pad and touch screen -> SDL events */
 #endif

@@ -55,6 +55,10 @@ static const char *data_dir(void) {
     if (!data_base[0]) { snprintf(data_base, sizeof data_base, "/pacnjump/"); mkdir("/pacnjump", 0777); }      /* pack_find sets it to wherever the pack was found */
     return data_base;
 #endif
+#ifdef PNJ_WEB
+    snprintf(data_base, sizeof data_base, "/save/");                /* mounted by web/play.html: pnj.pack and pnj.sav both live in the browser's IndexedDB */
+    return data_base;
+#endif
 #ifdef PNJ_N3DS
     /* fixed folder on the SD card, made here: SDL's pref path was coming back empty on the 3DS */
     snprintf(data_base, sizeof data_base, "sdmc:/3ds/pacnjump/");

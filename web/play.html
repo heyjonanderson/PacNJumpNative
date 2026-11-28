@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pac'N-Jump in your browser</title>
+<link rel="manifest" href="play.webmanifest">
+<link rel="apple-touch-icon" href="play-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pac'N-Jump">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10131c">
+<style>
+  :root { --bg:#10131c; --card:#181d2b; --line:#2a3148; --text:#e8ebf4; --dim:#9aa3bd; --accent:#ffd60a; --ok:#5fd38d; --bad:#ff6b6b; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f4f5f9; --card:#fff; --line:#d8dce8; --text:#171b28; --dim:#5b6480; --accent:#b8860b; --ok:#1a8f4a; --bad:#c62828; } }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overscroll-behavior:none; }
+  body.playing { position:fixed; inset:0; overflow:hidden; background:#000; }
+  main { max-width:640px; margin:0 auto; padding:max(32px, env(safe-area-inset-top)) 16px 64px; }
+  body.playing main { display:none; }
+  h1 { font-size:26px; margin:0 0 8px; }
+  h2 { font-size:17px; margin:32px 0 8px; }
+  p { margin:8px 0; color:var(--dim); }
+  a { color:var(--accent); }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:20px; }
+  #drop { border:2px dashed var(--line); border-radius:12px; padding:36px 16px; text-align:center; cursor:pointer; color:var(--dim); }
+  #drop.over { border-color:var(--accent); color:var(--text); }
+  #drop strong { color:var(--text); display:block; font-size:18px; margin-bottom:4px; }
+  input[type=file] { display:none; }
+  ul.log { list-style:none; margin:16px 0 0; padding:0; color:var(--dim); font-size:15px; }
+  ul.log li::before { content:"\2713  "; color:var(--ok); }
+  #msg { margin-top:12px; min-height:1.5em; color:var(--dim); }
+  #msg.err { color:var(--bad); }
+  button { display:inline-block; background:var(--accent); color:#1a1400; border:0; border-radius:8px; padding:14px 28px; font-weight:700; font-size:18px; font-family:inherit; cursor:pointer; margin-top:12px; }
+  button.link { background:none; color:var(--dim); text-decoration:underline; font-size:14px; font-weight:400; padding:6px 0; }
+  [hidden] { display:none !important; }
+  ol { color:var(--dim); padding-left:22px; } ol li { margin:6px 0; }
+  details { margin-top:12px; color:var(--dim); } summary { cursor:pointer; color:var(--text); }
+  #canvas { display:none; position:fixed; inset:0; width:100%; height:100%; touch-action:none; outline:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  body.playing #canvas { display:block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pac'N-Jump in your browser</h1>
+  <p>The 2011 game was pulled from the stores. This is a rebuilt version that plays right here, on a phone, tablet, or computer. It ships with none of the original art or sound: you give it your own copy of the original Android APK once, and it builds the game data on your device.</p>
+  <p>Everything happens in your browser. Your APK is not uploaded anywhere. Looking for an installable Android app instead? <a href="index.html">Build one here.</a></p>
+
+  <div class="card" id="loading"><p id="loadmsg">Loading the game...</p></div>
+
+  <div class="card" id="import" hidden>
+    <div id="drop" tabindex="0" role="button" aria-label="Choose the original Pac'N-Jump APK">
+      <strong>Choose your original Pac'N-Jump APK</strong>
+      or drop it here
+    </div>
+    <input id="file" type="file">
+    <ul class="log" id="log"></ul>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card" id="ready" hidden>
+    <p style="color:var(--text)">Your game data is saved in this browser.</p>
+    <button id="play">Play</button><br>
+    <button id="forget" class="link">Remove the saved game data</button>
+  </div>
+
+  <h2>Getting the APK onto your device</h2>
+  <p>You need the Android version of the game, a file called <code>com.namcobandaigames.pacnjump_and.apk</code> (about 20 MB). The iPhone version will not work. Put the file where this page can pick it up: AirDrop it, save it to iCloud Drive, or copy it into the Files app.</p>
+
+  <h2>On an iPhone or iPad</h2>
+  <ol>
+    <li>Open this page in Safari and choose your APK. Wait for the checkmarks.</li>
+    <li>Tap Share, then Add to Home Screen. Pac'N-Jump opens fullscreen from there and works with no connection.</li>
+    <li>Open it from the Home Screen and tap Play. Safari clears a website's saved data after about a week of not using it, but an app on the Home Screen keeps it.</li>
+    <li>To steer by tilting, turn TILT on in Options > Controls. Tap Allow when it asks about motion.</li>
+  </ol>
+  <details><summary>Notes</summary>
+    <p>The game data is kept in this browser's own storage. A different browser, or clearing site data, means choosing the APK again.</p>
+    <p>The source for the game and this page is in the repository. This is a fan project and is not affiliated with Namco or Bandai Namco.</p>
+  </details>
+</main>
+<canvas id="canvas" tabindex="-1"></canvas>
+<script type="module">
+import { buildPack } from './builder.js';
+const $ = (id) => document.getElementById(id);
+const PACK = '/save/pnj.pack';
+let M = null, FS = null, syncTimer = 0, busy = false;
+
+function show(id) { for (const x of ['loading', 'import', 'ready']) $(x).hidden = x !== id; }
+function say(t, bad) { $('msg').textContent = t; $('msg').className = bad ? 'err' : ''; }
+function logLine(t) { const li = document.createElement('li'); li.textContent = t; $('log').appendChild(li); }
+const sync = (populate) => new Promise((res) => FS.syncfs(populate, (e) => { if (e) console.warn('sync', e); res(); }));
+const hasPack = () => FS.analyzePath(PACK).exists;
+
+async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try {
+    const script = document.createElement('script'); script.src = 'play/pacnjump.js';
+    await new Promise((ok, no) => { script.onload = ok; script.onerror = () => no(new Error('The game file did not load.')); document.head.appendChild(script); });
+    M = await PNJ({ canvas: $('canvas'), noInitialRun: true, print: (t) => console.log(t), printErr: (t) => console.warn(t),
+                    locateFile: (f) => 'play/' + f });
+    window.pnjModule = M;                          // handy for testing in the console
+    FS = M.FS; FS.mkdir('/save'); FS.mount(M.IDBFS, {}, '/save');
+    await sync(true);
+    M.pnjSync = () => { clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(false), 400); };      // the game calls this after it saves
+  } catch (e) {
+    $('loadmsg').textContent = 'Could not start the game: ' + (e && e.message || e); return;
+  }
+  show(hasPack() ? 'ready' : 'import');
+}
+
+async function importApk(f) {
+  if (busy || !f) return; busy = true; $('log').innerHTML = ''; say('Reading ' + f.name + '...');
+  try {
+    const apk = new Uint8Array(await f.arrayBuffer());
+    const { pack } = await buildPack(apk, (t) => logLine(t));
+    FS.writeFile(PACK, pack); await sync(false);
+    logLine('Saved in this browser'); say('');
+    show('ready');
+  } catch (e) { say(e && e.message || String(e), true); }
+  busy = false;
+}
+
+// tilt: iOS asks for permission on a tap, and reports the sensor with the opposite sign to Android
+async function setupMotion() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      const r = await DeviceMotionEvent.requestPermission(); if (r !== 'granted') return;
+    }
+    M.pnjAccelSign = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? -1 : 1;
+    window.addEventListener('devicemotion', (e) => { const a = e.accelerationIncludingGravity; if (a && a.x != null) M.pnjAccel = [a.x, a.y, a.z]; });
+  } catch (e) { console.warn('motion', e); }
+}
+
+async function play() {
+  $('play').disabled = true;
+  await setupMotion();                      // first, while the tap still counts as a user gesture
+  document.body.classList.add('playing');
+  try { await M.callMain([]); } catch (e) { if (e !== 'unwind') console.warn(e); }
+}
+
+$('play').addEventListener('click', play);
+$('forget').addEventListener('click', async () => { if (!confirm('Remove the saved game data and settings from this browser?')) return; for (const n of FS.readdir('/save')) if (n !== '.' && n !== '..') FS.unlink('/save/' + n); await sync(false); show('import'); });
+const drop = $('drop'), file = $('file');
+drop.addEventListener('click', () => file.click());
+drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+file.addEventListener('change', () => { importApk(file.files[0]); file.value = ''; });
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => importApk(e.dataTransfer.files[0]));
+boot();
+</script>
+</body>
+</html>
