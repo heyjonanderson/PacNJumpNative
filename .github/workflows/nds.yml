@@ -3,6 +3,7 @@ name: DS
 on:
   push:
     branches: ['nds', next]
+    tags: ['v*']
     paths-ignore: ['web/**', 'android/**', '*.md']
   workflow_dispatch:
 permissions:
@@ -22,10 +23,34 @@ jobs:
         run: |
           export DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}
           export DEVKITARM=$DEVKITPRO/devkitARM
-          make -C platform/nds VERSION=b${{ github.run_number }}
+          if [ "${{ github.ref_type }}" = tag ]; then v="${{ github.ref_name }}"; else v="b${{ github.run_number }}"; fi
+          make -C platform/nds VERSION=$v
           ls -la platform/nds/*.nds
       - uses: actions/upload-artifact@v4
         with: { name: "pacnjump-nds-${{ github.run_number }}", path: platform/nds/pacnjump.nds }
       - name: ROM as text in the log (so a build can be fetched where artifact downloads are blocked; it holds no game data)
         run: |
           echo "ROMB64-BEGIN"; gzip -9 -c platform/nds/pacnjump.nds | base64 -w 120; echo "ROMB64-END" 
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [nds]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'pacnjump-nds-*', path: dl, merge-multiple: true }
+      - name: Make the release zip
+        env: { TAG: '${{ github.ref_name }}' }
+        run: |
+          set -e
+          ls -l dl
+          test "$(ls dl | wc -l)" -eq 1 && test -s dl/pacnjump.nds || { echo "expected pacnjump.nds only"; exit 1; }
+          test "$(stat -c %s dl/pacnjump.nds)" -lt 8000000 || { echo "the ROM is over 8 MB, the game data may be in it"; exit 1; }
+          mkdir pacnjump-ds && cp dl/pacnjump.nds packaging/nds/README-DS.txt pacnjump-ds/
+          zip -r "PacNJump-$TAG-DS.zip" pacnjump-ds
+          unzip -l "PacNJump-$TAG-DS.zip"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: PacNJump-${{ github.ref_name }}-DS.zip

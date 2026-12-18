@@ -131,10 +131,10 @@ You need a Wii U running [Aroma](https://aroma.foryour.cafe/). This port is new 
 
 #### Nintendo DS
 
-You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs. This port is new and has not been tried on a DS yet. It is not on the release page, because the game data has to be cut down for the DS from your own APK with a few Python tools (they need numpy, Pillow, gcc and ffmpeg).
+You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs. This port is new and has not been tried on a DS yet. The release page has a DS zip with the ROM and a short txt. The game data still has to be cut down for the DS from your own APK with a few Python tools (they need numpy, Pillow, gcc and ffmpeg).
 
 1. `python3 tools/make_pack.py your.apk` writes `pnj.pack`. Then `python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack` makes the DS data.
-2. Get `pacnjump.nds` from the latest DS run on the repo's Actions tab. It holds no game data.
+2. Get `pacnjump.nds` from the DS zip on the release page (or the latest DS run on the repo's Actions tab). It holds no game data.
 3. Either copy `pnj_ds.pack` next to the ROM on the flashcart, or make a single file with `python3 tools/make_ndsrom.py pacnjump.nds pnj_ds.pack pacnjump_full.nds` and copy that.
 4. Everything is on the touch screen. L + Select swaps the two screens.
 
