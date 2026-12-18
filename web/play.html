@@ -138,6 +138,12 @@ async function play() {
   $('play').disabled = true;
   await setupMotion();                      // first, while the tap still counts as a user gesture
   document.body.classList.add('playing');
+  // iOS mutes web audio with the silent switch unless the page says it is playback, and can leave the audio context interrupted after the page was backgrounded
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  const wake = () => { try { const c = M.SDL3 && M.SDL3.audioContext; if (c && c.state !== 'running') c.resume().catch(() => {}); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  window.addEventListener('pageshow', wake);
+  ['touchstart', 'pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, wake, { passive: true }));
   try { await M.callMain([]); } catch (e) { if (e !== 'unwind') console.warn(e); }
 }
 
