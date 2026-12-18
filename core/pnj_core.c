@@ -1298,7 +1298,10 @@ void pnj_build_draw(pnj_game *g) {
             put(g, 150, 0, SPF[pl->phase % 16], 0, pl->x, sy, 0, 1);
             continue;
         }
-        put(g, 126 + 3 * g->stage + (white ? 1 : 0), 0, 0, pl->t == 8 ? pl->phase : 0, pl->x, sy, pl->ang, 1);
+        /* The original draws a platform with glRotatef(angle) on a y-up screen, which turns it counterclockwise, the same way a ring platform orbits, so ring platforms
+           point out from the ring's centre. The draw list rotates clockwise (SDL, canvas), hence the minus. The collision segment (plat_seg) is unchanged: the original
+           rotates that one clockwise. */
+        put(g, 126 + 3 * g->stage + (white ? 1 : 0), 0, 0, pl->t == 8 ? pl->phase : 0, pl->x, sy, -pl->ang, 1);
     }
     static const int pspr[14] = { 106, 105, 116, 117, 118, 107, 108, 109, 110, 111, 112, 113, 114, 115 };
     for (int i = g->npick - 1; i >= 0; i--) {
