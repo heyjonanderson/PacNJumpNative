@@ -303,6 +303,7 @@ No art, sound, level data, sprite table or Help text. What is in the repo is the
 
 | Platform | Route | Main work |
 | --- | --- | --- |
+| Nintendo Wii | devkitPPC and libogc, an SDL layer like the Wii U one. The core is the same big-endian PowerPC family, so the Wii U parity test should carry over | Build target, pack on the SD card, pillarboxed portrait field, and tilt from the stock Wiimote's accelerometer, held sideways like a steering wheel (the same gravity signal the phone tilt uses, so no MotionPlus is needed; it needs smoothing and a dead zone) |
 | Nintendo Switch | devkitA64 and libnx, the SDL shell mostly carries over | Build target, pack on the SD card, pillarboxed portrait field |
 | iOS | The SDL shell built in Xcode, import through the Files app | Xcode project, CI build, and how to distribute it (a sideload or TestFlight, since the data has to come from the player's own APK) |
 | Game Boy Advance, Analogue Pocket | devkitARM, the Pocket through its GBA support | An adaptation more than a port: no FPU, tile and palette art, 240x160 landscape screen |
