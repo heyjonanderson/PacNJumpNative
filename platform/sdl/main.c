@@ -173,6 +173,8 @@ static SDL_Texture *get_tex(SDL_Renderer *r, int i) {
 }
 
 /* draw sprite id centred at (x,y); col/row/vrow pick animation cells like the web version */
+/* rot is clockwise degrees, as SDL and canvas turn. The core's draw list carries the original's glRotatef angles, which turn counterclockwise on screen (GL is y-up), so the
+   draw-list call below negates them. */
 static void spr(SDL_Renderer *r, int id, int col, int row, int vrow, double x, double y, double rot, double sc,
                 double alpha, int additive, double cr, double cg, double cb) {
     if (id < 0 || id >= PNJ_NSPRITES) return;
@@ -866,7 +868,7 @@ static void render(SDL_Renderer *r) {
 #ifdef PNJ_N3DS
         PNJ_DEPTH(r, draw_depth(d));
 #endif
-        spr(r, d->sprite, d->col, d->row, d->vrow, d->x, d->y, d->rot, d->scale, d->a / 255.0, d->blend,
+        spr(r, d->sprite, d->col, d->row, d->vrow, d->x, d->y, -d->rot, d->scale, d->a / 255.0, d->blend,
             d->r / 255.0, d->g / 255.0, d->b / 255.0);
     }
     PNJ_DEPTH(r, 0.3);
