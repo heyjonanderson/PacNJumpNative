@@ -114,6 +114,8 @@ You need a Vita running custom firmware (the [Vita Hacks Guide](https://vita.hac
 
 #### In a browser (iPhone and iPad)
 
+This is basically untested on a real iPhone or iPad. It has only been tried in desktop browsers, so expect rough edges. If the sound drops out after you leave the page and come back, tap the screen once.
+
 1. Get your APK onto the device (AirDrop, iCloud Drive, or the Files app), open the [play page](https://heyjonanderson.github.io/PacNJumpNative/play.html) in Safari, and choose it. The game data is built on the device and kept in the browser's storage. Nothing is uploaded.
 2. Tap Share, then Add to Home Screen. The game opens fullscreen from there and works with no connection. Safari clears a website's saved data after about a week of not using it, but an app on the Home Screen keeps it.
 3. Tap Play. To steer by tilting, turn TILT on in Options > Controls and tap Allow when it asks about motion.
@@ -122,21 +124,23 @@ It also runs in a desktop browser with the keyboard, a mouse, or a game controll
 
 #### Wii U
 
-You need a Wii U running [Aroma](https://aroma.foryour.cafe/). This port is new and has not been tried on a console yet, so expect rough edges.
+You need a Wii U running [Aroma](https://aroma.foryour.cafe/). This port is basically untested: it has been built by CI and checked against the desktop build on a PC, but never run on a console, so expect rough edges.
 
 1. On a computer, run the Windows, Mac or Linux build once and drop your APK on its window (or run it with `--import your.apk`). That writes `pnj.pack` next to the program.
 2. Unzip `PacNJump-<version>-WiiU.zip` and copy `pacnjump.wuhb` to `sd:/wiiu/apps/` on the SD card.
-3. Make the folder `sd:/wiiu/apps/pnj/` and copy `pnj.pack` into it.
+3. Make the folder `sd:/wiiu/apps/pnj/` and copy `pnj.pack` into it (the folder is `pnj`, not `pacnjump`). Your scores and settings are saved there too.
 4. Start Pac'N-Jump from the Aroma menu. The TV and the GamePad show the same picture, and the GamePad touch screen works like a phone screen. D-pad or left stick steers, A confirms, B goes back, and Plus pauses.
 
 #### Nintendo DS
 
-You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs. This port is new and has not been tried on a DS yet. The release page has a DS zip with the ROM and a short txt. The game data still has to be cut down for the DS from your own APK with a few Python tools (they need numpy, Pillow, gcc and ffmpeg).
+You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs. This port is basically untested: it has only run in a PC test harness, never on a DS, so expect rough edges. The release page has a DS zip with the ROM (it holds no game data) and a short txt. The DS cannot read an APK, so the game data is made on a PC first.
 
-1. `python3 tools/make_pack.py your.apk` writes `pnj.pack`. Then `python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack` makes the DS data.
-2. Get `pacnjump.nds` from the DS zip on the release page (or the latest DS run on the repo's Actions tab). It holds no game data.
-3. Either copy `pnj_ds.pack` next to the ROM on the flashcart, or make a single file with `python3 tools/make_ndsrom.py pacnjump.nds pnj_ds.pack pacnjump_full.nds` and copy that.
-4. Everything is on the touch screen. L + Select swaps the two screens.
+1. On a PC, get this repo (Code > Download ZIP on GitHub, or `git clone`) and open a terminal in its folder. You need Python 3, gcc and ffmpeg, plus `pip install numpy pillow`.
+2. Run `python3 tools/make_pack.py your.apk`, which writes `pnj.pack`. Then run `python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack`, which cuts it down for the DS.
+3. Unzip `PacNJump-<version>-DS.zip` for `pacnjump.nds`. Pick one of these:
+   - Copy `pacnjump.nds` and `pnj_ds.pack` to the same folder on the flashcart's SD card. The game also looks for `pnj_ds.pack` in `/pacnjump/` and at the top of the card.
+   - Or make one file that carries its own data: `python3 tools/make_ndsrom.py pacnjump.nds pnj_ds.pack pacnjump_full.nds`, then copy `pacnjump_full.nds` to the SD card. Put it in the top folder, or in `/pacnjump`, `/nds`, `/roms`, `/games` or `/homebrew`.
+4. Start the ROM from the flashcart menu. Everything is on the touch screen, and L + Select swaps the two screens. Scores and settings are saved in the folder the pack was found in.
 
 #### Sega Dreamcast
 
