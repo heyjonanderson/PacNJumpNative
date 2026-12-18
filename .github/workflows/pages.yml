@@ -1,9 +1,9 @@
-# Builds the Android app template (no game data, unsigned) and publishes web/ (the APK builder page) to GitHub Pages.
+# Builds the Android app template and the browser build of the game (both with no game data, the Android one unsigned) and publishes web/ to GitHub Pages.
 # Needs Settings > Pages > Source = "GitHub Actions". Nothing to build or commit by hand.
 name: Pages
 on:
   push:
-    branches: [main, sdl3]
+    branches: [main, sdl3, next, web]
     paths: ['web/**', 'android/**', 'core/**', 'platform/**', 'third_party/**', 'CMakeLists.txt', '.github/workflows/pages.yml']
   workflow_run:                       # a new Dreamcast build means a new disc template for the Dreamcast page
     workflows: [Dreamcast]
@@ -19,6 +19,25 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - uses: mymindstorm/setup-emsdk@v14
+        with: { version: '3.1.58' }
+      - name: Build the browser game (wasm)
+        run: |
+          emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release -DPNJ_VERSION="web-${GITHUB_SHA::7}"
+          cmake --build build-web --target pacnjump -j4
+          mkdir -p play && cp build-web/pacnjump.js build-web/pacnjump.wasm play/
+          ls -la play
+      - name: Check it has no game data
+        run: |
+          test "$(stat -c %s play/pacnjump.wasm)" -gt 500000 || { echo "the wasm is too small, the build failed"; exit 1; }
+          test "$(stat -c %s play/pacnjump.wasm)" -lt 6000000 || { echo "the wasm is bigger than expected, it may hold game data"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: web-play, path: play/ }
   template:
     runs-on: ubuntu-latest
     steps:
@@ -49,7 +68,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: test-apk-byo, path: android/app/build/outputs/apk/debug/*.apk }
   deploy:
-    needs: template
+    needs: [template, play]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
@@ -59,6 +78,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: template-apk, path: web }
+      - uses: actions/download-artifact@v4
+        with: { name: web-play, path: web/play }
       - name: Dreamcast disc template (from the latest successful Dreamcast build, if there is one)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |

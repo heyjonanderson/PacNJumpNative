@@ -114,6 +114,20 @@ if(APPLE)
 endif()
 set_target_properties(pacnjump PROPERTIES OUTPUT_NAME "pacnjump")
 
+if(EMSCRIPTEN)
+  # Browser build: web/play.html loads pacnjump.js and pacnjump.wasm, mounts IndexedDB at /save, puts pnj.pack there and calls main.
+  # ASYNCIFY lets the existing while-loop in main.c stay as it is (it waits for a display frame at the top of each pass).
+  set_target_properties(pacnjump PROPERTIES SUFFIX ".js")
+  if(EMSCRIPTEN_VERSION VERSION_LESS 3.1.27)
+    set(PNJ_STACK -sTOTAL_STACK=2097152)
+  else()
+    set(PNJ_STACK -sSTACK_SIZE=2097152)
+  endif()
+  target_link_options(pacnjump PRIVATE -sASYNCIFY=1 -sASYNCIFY_STACK_SIZE=65536 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728 ${PNJ_STACK}
+    -sMODULARIZE=1 -sEXPORT_NAME=PNJ -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFILESYSTEM=1 -lidbfs.js
+    "-sEXPORTED_RUNTIME_METHODS=callMain,FS,IDBFS" -O2)
+endif()
+
 if(APPLE)
   # `cmake --build build --target bundle` makes build/PacNJump.app (unsigned)
   set(PNJ_APP "${CMAKE_BINARY_DIR}/PacNJump.app")

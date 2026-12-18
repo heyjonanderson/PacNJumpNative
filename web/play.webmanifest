@@ -1,0 +1,16 @@
+{
+  "name": "Pac'N-Jump",
+  "short_name": "Pac'N-Jump",
+  "description": "A fan port of Pac'N-Jump that runs in the browser. You bring your own copy of the original Android APK.",
+  "start_url": "./play.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#10131c",
+  "theme_color": "#10131c",
+  "icons": [
+    { "src": "play-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "play-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

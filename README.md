@@ -60,6 +60,7 @@ You need the Android version of the game, a file called `com.namcobandaigames.pa
 | [Linux and Steam Deck](#linux-and-steam-deck) | [`PacNJump-<version>-Linux-x64.tar.gz`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | 64-bit Linux |
 | [Nintendo 3DS](#nintendo-3ds) | [`PacNJump-<version>-3DS.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A 3DS with custom firmware |
 | [PS Vita](#ps-vita) | [`PacNJump-<version>-Vita.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A Vita with custom firmware |
+| [iPhone, iPad, or any browser](#in-a-browser-iphone-and-ipad) | The [play page](https://heyjonanderson.github.io/PacNJumpNative/play.html) builds the game data from your APK and runs the game | A recent browser. New, not tested on an iPhone yet |
 | [Wii U](#wii-u) | [`PacNJump-<version>-WiiU.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A Wii U with Aroma. New, not tested on a console yet |
 | [Nintendo DS](#nintendo-ds) | Built from your APK with the tools in this repo, no download yet | A DS or DSi with a flashcart. New, not tested on a DS yet |
 | [Sega Dreamcast](#sega-dreamcast) | The [Dreamcast page](https://heyjonanderson.github.io/PacNJumpNative/dreamcast.html) builds a disc image from your APK | Works on an emulator, or an ODE on a real console. Untested on burned disc, but should work! |
@@ -110,6 +111,14 @@ You need a Vita running custom firmware (the [Vita Hacks Guide](https://vita.hac
 2. Start the game once. It creates its data folder and shows where it is looking for your APK.
 3. Copy your APK into `ux0:data/jon/pnj/`. The game finds it by itself and imports it, which takes up to a minute the first time.
 4. To play with the Vita turned on its side, open Options > Video and set SCREEN ROTATION. Both sticks steer.
+
+#### In a browser (iPhone and iPad)
+
+1. Get your APK onto the device (AirDrop, iCloud Drive, or the Files app), open the [play page](https://heyjonanderson.github.io/PacNJumpNative/play.html) in Safari, and choose it. The game data is built on the device and kept in the browser's storage. Nothing is uploaded.
+2. Tap Share, then Add to Home Screen. The game opens fullscreen from there and works with no connection. Safari clears a website's saved data after about a week of not using it, but an app on the Home Screen keeps it.
+3. Tap Play. To steer by tilting, turn TILT on in Options > Controls and tap Allow when it asks about motion.
+
+It also runs in a desktop browser with the keyboard, a mouse, or a game controller. The browser build is the SDL shell compiled with Emscripten (`web/play.html` loads it, and `pages.yml` builds it).
 
 #### Wii U
 
