@@ -1382,7 +1382,7 @@ int main(int argc, char *argv[]) {
         int n = 0;
         while (acc >= step_ms && n < 5) {
             ui_L++;
-            if (ui_mode != UI_PLAY) { acc -= step_ms; n++; continue; }
+            if (ui_mode != UI_PLAY) { if (ui_mode == UI_TITLE) title_sounds(); acc -= step_ms; n++; continue; }
             pnj_step(&G, (fx)current_tilt());
 #ifdef PNJ_INTERP
             interp_snap(&G);
@@ -1400,7 +1400,7 @@ int main(int argc, char *argv[]) {
         interp_t = (float)(acc / step_ms); if (interp_t > 1.0f) interp_t = 1.0f;
 #endif
         { char tr[16]; snprintf(tr, sizeof tr, "bgm%d", cur_stage + 2);
-          audio_music(ui_mode == UI_OVER ? "" : ui_mode != UI_PLAY ? "bgm1" : G.p.dead ? "" : paused ? "#pause" : G.p.power ? "wakawaka" : tr); }
+          audio_music(ui_mode == UI_OVER || (ui_mode == UI_TITLE && !bgm_on) ? "" : ui_mode != UI_PLAY ? "bgm1" : G.p.dead ? "" : paused ? "#pause" : G.p.power ? "wakawaka" : tr); }
         orient_apply(win, r);
         present_frame(r);
     }

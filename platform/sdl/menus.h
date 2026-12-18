@@ -259,6 +259,7 @@ enum { UI_TITLE, UI_MENU, UI_STAGES, UI_RECORDS, UI_OPTION, UI_OVER, UI_PLAY, UI
 static int is_opt(int m) { return m == UI_OPTION || m == UI_KEYS || m == UI_OPT_SOUND || m == UI_OPT_VIDEO || m == UI_OPT_CTRL; }     /* the Options screens and their sub-screens */
 static int fs_state, fs_req;                         /* fullscreen: main.c keeps fs_state current and acts on fs_req */
 static int ui_mode = UI_TITLE, ui_L = 0, sel_stage = 0, title_start = 0, rec_page = 0, opt_back = UI_MENU;
+static int bgm_on = 0;      /* the menu music starts on the tap that leaves the title screen, not before (orig C0091p state 13 -> 14). Stays on after that, also when Esc goes back to the title */
 static int over_score = 0, over_new = 0, help_page = 0, ach_page = 0, help_back = UI_MENU;
 static int over_ach[90], over_nach = 0;
 static double title_x0[11];
@@ -274,6 +275,12 @@ static void ui_enter(int mode) {
         title_x0[10] = 0;
     }
     if (mode != UI_PLAY && !keep) { pnj_new(&G, 1, sel_stage); paused = 0; touch_dir = 0; }
+}
+/* The original plays eat01 (the first Pac-Man chomp) as each of the 11 title pieces (ten letters and the TM) lands, and nothing else on the title screen: the Pac-Man
+   jumping up the ladder is silent. Piece i lands when 15 * t reaches i * 90 + 660 (see draw_logo), so on step t = 44 + 6 * i. */
+static void title_sounds(void) {
+    int t = ui_L - title_start - 44;
+    if (t >= 0 && t % 6 == 0 && t / 6 <= 10) audio_play(PNJ_SFX_EAT1);
 }
 static void start_stage(int stage) { sel_stage = stage; new_game((uint32_t)SDL_GetTicks() + 1, stage); ui_mode = UI_PLAY; }
 
@@ -638,7 +645,7 @@ static void ui_touch(double lx, double ly) {
         int i = hit_find(lx, ly); if (i < 0) return;
         hit_t *h = &hits[i];
         switch (h->id) {
-        case H_TITLE: audio_play(A_DECIDE); ui_enter(UI_MENU); break;
+        case H_TITLE: audio_play(A_DECIDE); bgm_on = 1; ui_enter(UI_MENU); break;
         case H_PLAY: audio_play(A_DECIDE); ui_enter(UI_STAGES); break;
         case H_RECORD: audio_play(A_DECIDE); rec_page = sel_stage; ui_enter(UI_RECORDS); break;
         case H_OPTION: audio_play(A_DECIDE); opt_back = UI_MENU; ui_enter(UI_OPTION); break;
