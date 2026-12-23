@@ -29,23 +29,6 @@ The release has none of the original game's art, sound or level data. You bring 
 - The stage music now carries on after a power-up and after you pause, instead of starting over.
 - 3DS builds again after the sound library's upstream history was rewritten. The game itself is unchanged.
 
-## What came in 0.9.1
-
-- RecompLauncher support for the desktop builds. The release files now include a `recomplauncher.json` so the launcher can start the game and show its settings (window or fullscreen, screen rotation, HDR). The project is not listed in the launcher yet, and the file has not been tested inside it.
-- The desktop downloads now carry the version and platform in their names, for example `PacNJump-v0.9.1-Windows-x64.zip`, which is how the launcher looks for them. The contents are the same.
-- The 3DS and Vita downloads are now zips (`PacNJump-v0.9.1-3DS.zip` and `PacNJump-v0.9.1-Vita.zip`). Each holds the `.cia` or `.vpk` plus a short txt on where to put the files.
-- The README is rewritten for first-time readers, with a features list.
-
-## What came in 0.9.0
-
-- Nintendo 3DS, PS Vita, and Sega Dreamcast ports.
-- Browser builders for Android and Dreamcast. Your APK stays in your browser and is not uploaded.
-- 3DS: stereo 3D, menus and pause screen on the bottom screen, import progress on the top screen, and a clean app exit.
-- Dreamcast: 60 fps with loading screens and tate. Scores and preferences save to the VMU (about 1 block).
-- Vita: tate mode, and both sticks steer.
-- The power-up jingle is decoded by the game's own AAC decoder, so it works in browsers with no AAC support.
-- Tate mode (rotated screen) on desktop, Vita, and Dreamcast.
-
 ## Known limits
 
 - Analog sticks are read as a digital direction. True analog control is planned for every version.

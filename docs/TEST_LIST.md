@@ -1,10 +1,10 @@
 # Pac'N-Jump test list
 
-What stands between here and a public release. A tick means it passed. This is a copy of the checklist as of 2026-12-21. Update it in a pull request as things get tested.
+What stands between here and a public release. A tick means it passed. This is a copy of the checklist as of 2026-12-22. Update it in a pull request as things get tested.
 
 Vita, 3DS and Dreamcast were tested for 0.9.0 and 0.9.1, so those checks are not repeated here. 0.9.2 is a preliminary release: DS, Wii U and iPhone are basically untested. Future platforms are in the README roadmap.
 
-**22 of 93 done, 0 problems.**
+**25 of 93 done, 0 problems.**
 
 ## Nintendo DS (0.9.2)
 
@@ -85,9 +85,9 @@ A preliminary release. Everything on main is built and green. Tag v0.9.2 on main
 - [x] Every CI workflow is green on main (Desktop, 3DS, Vita, DS, Dreamcast, Pages). WiiU runs on next, which is the same commit _(Claude)_ Note: Desktop, 3DS, Vita, Dreamcast and Pages green on main 25709de. DS and WiiU green on next, same commit. 21867d5 (roadmap row) is README-only, so no workflow ran.
 - [ ] Read RELEASE_NOTES.md once: the preliminary line, the DS, Wii U and iPhone caveats, and the table links _(Jon)_
 - [ ] The live site, its Android APK builder, and play.html all load after the main deploy _(Jon)_
-- [ ] Tag v0.9.2 on main _(Jon)_
-- [ ] The release page has seven files: Windows, macOS, Linux, 3DS, Vita, Wii U and DS _(Jon)_
-- [ ] The release jobs' game-data checks passed on every file _(Claude)_
+- [x] Tag v0.9.2 on main _(Jon)_ Note: v0.9.2 on 4acd313
+- [x] The release page has seven files: Windows, macOS, Linux, 3DS, Vita, Wii U and DS _(Jon)_
+- [x] The release jobs' game-data checks passed on every file _(Claude)_ Note: Release jobs green for v0.9.2
 - [ ] Download the Windows zip from the release page into a fresh folder and play a stage _(Jon)_
 - [ ] Send the desktop builds and the web link to a few friends and collect what breaks _(Jon)_
 
