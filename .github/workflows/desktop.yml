@@ -12,7 +12,7 @@ permissions:
   contents: write
 jobs:
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04              # an old one on purpose: the program needs at least the glibc of the machine that built it, and ubuntu-latest shut out nearly every distro
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
@@ -31,6 +31,10 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPNJ_VERSION=$PNJ_VERSION
           cmake --build build
           strip build/pacnjump
+      - name: Check it runs on older systems (glibc 2.36 or later is enough)
+        run: |
+          need=$(objdump -T build/pacnjump | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1); echo "needs $need"
+          test "$(printf '%s\n' "$need" GLIBC_2.36 | sort -V | tail -1)" = GLIBC_2.36
       - name: Package
         run: |
           mkdir -p out/pacnjump-linux-x64
