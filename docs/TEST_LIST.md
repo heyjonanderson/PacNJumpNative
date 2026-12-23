@@ -2,13 +2,13 @@
 
 What stands between here and a public release. A tick means it passed. This is a copy of the checklist as of 2026-12-22. Update it in a pull request as things get tested.
 
-Vita, 3DS and Dreamcast were tested for 0.9.0 and 0.9.1, so those checks are not repeated here. 0.9.2 is a preliminary release: DS, Wii U and iPhone are basically untested. Future platforms are in the README roadmap.
+Vita, 3DS and Dreamcast were tested for 0.9.0 and 0.9.1, so those checks are not repeated here. 0.9.3 is a preliminary release: DS, Wii U and iPhone are basically untested. Future platforms are in the README roadmap.
 
 **25 of 100 done, 0 problems.**
 
-## New build page (next)
+## New build page (0.9.3)
 
-One page with a version picker. It is on the next branch, so test these after it is merged to main.
+One page with a version picker, on the live site.
 
 - [ ] Android: the APK from the new page installs and plays
 - [ ] DS: pacnjump_full.nds downloaded from the page boots on the flashcart and plays with sound
@@ -16,9 +16,9 @@ One page with a version picker. It is on the next branch, so test these after it
 - [ ] iPhone: pick the browser option, choose the APK, and it lands in the player and imports
 - [ ] Dreamcast: a CDI from the new page boots _(optional)_
 
-## Nintendo DS (0.9.2)
+## Nintendo DS (0.9.3)
 
-Get pacnjump.nds from the DS zip on the release page. Make pnj_ds.pack on a PC from your APK: tools/make_pack.py, then tools/make_ndspack.py. Put the ROM and pnj_ds.pack in one folder, or make a one-file ROM with tools/make_ndsrom.py. Nothing here has run on a real DS yet, so this is the first real test of the port.
+Use 0.9.3, not 0.9.2. Pick Nintendo DS on the build page, drop your APK on it, and copy pacnjump_full.nds to the flashcart. Nothing here has run on a DS yet, so this is the first real test of the port.
 
 - [ ] The DS zip on the release page holds pacnjump.nds and README-DS.txt, and the steps in the txt work as written
 - [ ] One-file ROM boots from the flashcart and finds its own data with nothing else on the card
@@ -32,9 +32,9 @@ Get pacnjump.nds from the DS zip on the release page. Make pnj_ds.pack on a PC f
 - [ ] Close the lid mid-stage: it sleeps, and opening it comes back paused
 - [ ] Scores and settings are still there after a power-off
 
-## Wii U (0.9.2)
+## Wii U (0.9.3)
 
-Unzip the Wii U zip from the release page. pacnjump.wuhb goes in sd:/wiiu/apps/, pnj.pack in sd:/wiiu/apps/pnj/ (make the pack with the desktop app's import). Nothing here has run on a console yet. If it says GAME DATA NOT FOUND, note the path it prints.
+Use 0.9.3, not 0.9.2. Pick Wii U on the build page, drop your APK on it, and copy both items from the zip into sd:/wiiu/apps/. Nothing here has run on a console yet. If it says GAME DATA NOT FOUND, note the path it prints.
 
 - [ ] The Wii U zip holds pacnjump.wuhb and README-WiiU.txt, and the steps in the txt work as written
 - [ ] Icon and splash show in the Aroma menu and the game launches
@@ -77,9 +77,9 @@ From a tester's YouTube comment. Compare against the original game on the LG G8 
 - [ ] Landing on a platform plays the jump sound every time, and Mappy platforms add the second sound
 - [ ] Ring platforms still hold you up where they are drawn (the collision was left alone on purpose, so tell me if you fall through or stand on air)
 
-## Browser build (iPhone and iPad) (0.9.2)
+## Browser build (iPhone and iPad) (0.9.3)
 
-The play page, heyjonanderson.github.io/PacNJumpNative/play.html. It has never run on an iPhone. Use Safari, then try Add to Home Screen.
+The play page, heyjonanderson.github.io/PacNJumpNative/play.html. It has never run on an iPhone. In Safari, add it to the Home Screen first, then choose the APK in there.
 
 - [ ] Pick the APK from Files or AirDrop: the pack builds on the phone, the log shows, and Play appears
 - [ ] Tap Play: the game fills the screen, touch steers, and the menus respond to taps
