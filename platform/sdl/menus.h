@@ -25,7 +25,7 @@ static save_t SV;
 enum { IND_TOUCH, IND_MOUSE, IND_KEY, IND_PAD };
 #if defined(__ANDROID__) || defined(__IPHONEOS__)
 static int in_dev = IND_TOUCH;
-#elif defined(__vita__) || defined(PNJ_N3DS) || defined(PNJ_DC) || defined(PNJ_NDS)
+#elif defined(__vita__) || defined(PNJ_N3DS) || defined(PNJ_DC) || defined(PNJ_NDS) || defined(PNJ_WIIU)
 static int in_dev = IND_PAD;
 #else
 static int in_dev = IND_KEY;
@@ -120,9 +120,11 @@ static void save_apply(void) {
 #endif
 }
 static void save_flush_now(void) {
-    if (!save_path[0]) return;
+    static save_t last; static int have;                        /* what is in the file now: every finger lifted asks for a save, so skip the ones that change nothing (an SD card write can stall a frame) */
+    if (!save_path[0] || (have && !memcmp(&last, &SV, sizeof SV))) return;
     FILE *f = fopen(save_path, "wb"); if (!f) return;
-    fwrite(&SV, sizeof SV, 1, f); fclose(f);
+    have = fwrite(&SV, sizeof SV, 1, f) == 1; if (fclose(f) != 0) have = 0;
+    memcpy(&last, &SV, sizeof SV);
 #ifdef PNJ_WEB
     EM_ASM({ if (Module.pnjSync) Module.pnjSync(); });          /* /save is IndexedDB behind the scenes: push the change out */
 #endif
@@ -225,6 +227,17 @@ enum { H_NONE, H_TITLE, H_PLAY, H_RECORD, H_OPTION, H_BACK, H_PREV, H_NEXT, H_ST
 #define PNJ_HAS_QUIT 1      /* desktop only: phones and consoles quit through the system */
 #endif
 #define PNJ_DESKTOP 1
+#ifndef PNJ_WIIU
+#define PNJ_HAS_FS 1        /* a fullscreen switch: the Wii U is always fullscreen */
+#ifndef __EMSCRIPTEN__
+#define PNJ_HAS_HDR 1       /* an HDR switch: neither the Wii U nor the browser can output it */
+#endif
+#endif
+#endif
+#ifdef PNJ_WIIU
+#define PNJ_QUIT_LABEL "QUIT"
+#else
+#define PNJ_QUIT_LABEL "QUIT TO DESKTOP"
 #endif
 #ifdef __vita__
 #define PNJ_VITA 1
@@ -425,7 +438,7 @@ static void draw_menu(SDL_Renderer *r) {
     case UI_MENU: {
         if (!N3C) draw_logo(r, 0, 1);                           /* 3DS full-size menu: the logo is on the top screen */
 #ifdef PNJ_HAS_QUIT
-        static const char *const items[6] = { "PLAY GAME", "RECORD", "OPTION", "HELP", "ACHIEVEMENTS", "QUIT TO DESKTOP" };
+        static const char *const items[6] = { "PLAY GAME", "RECORD", "OPTION", "HELP", "ACHIEVEMENTS", PNJ_QUIT_LABEL };
         static const int ids[6] = { H_PLAY, H_RECORD, H_OPTION, H_HELP, H_ACH, H_QUIT };
         enum { NITEMS = 6, ITEM_Y = 176, ITEM_DY = 40 };
 #else
@@ -504,7 +517,7 @@ static void draw_menu(SDL_Renderer *r) {
         ftext(r, "VIDEO", 160, 48, 22, 0xffe07a, 0, 1);
 #ifdef PNJ_HAS_VIDEO
         int vy = 98;
-#ifdef PNJ_DESKTOP
+#ifdef PNJ_HAS_FS
         ftext(r, "FULLSCREEN", 20, vy + 21, 11, row_rgb(H_FS, 0xaaaaaa), 1, 1);
         btn(r, fs_state ? "ON" : "OFF", 150, vy, 164, 38, H_FS, fs_state ? 0xffe07a : menu_fill(H_FS, 0xb4b4d2), 12, 0);
         vy += 60;
@@ -522,7 +535,7 @@ static void draw_menu(SDL_Renderer *r) {
         btn(r, SV.intscale ? "INT SCALE" : "SMOOTH", 150, vy, 164, 38, H_SCALE, menu_fill(H_SCALE, 0xb4b4d2), 12, 0);
         vy += 60;
 #endif
-#ifdef PNJ_DESKTOP
+#ifdef PNJ_HAS_HDR
         ftext(r, "HDR", 20, vy + 21, 11, row_rgb(H_HDR, 0xaaaaaa), 1, 1);
         btn(r, SV.hdr ? "ON" : "OFF", 150, vy, 164, 38, H_HDR, SV.hdr ? 0xffe07a : menu_fill(H_HDR, 0xb4b4d2), 12, 0);
         { char hb[40];
@@ -616,7 +629,7 @@ static void draw_pause(SDL_Renderer *r) {
     btn(r, "OPTION", 60, y - 19, 200, 38, H_P_OPTION, menu_fill(H_P_OPTION, 0xb4b4d2), 16, 0); y += dy;
     btn(r, "EXIT", 60, y - 19, 200, 38, H_P_EXIT, menu_fill(H_P_EXIT, 0xb4b4d2), 16, 0); y += dy;
 #ifdef PNJ_HAS_QUIT
-    btn(r, "QUIT TO DESKTOP", 60, y - 19, 200, 38, H_P_QUIT, menu_fill(H_P_QUIT, 0xb4b4d2), 14, 0); y += dy;
+    btn(r, PNJ_QUIT_LABEL, 60, y - 19, 200, 38, H_P_QUIT, menu_fill(H_P_QUIT, 0xb4b4d2), 14, 0); y += dy;
 #endif
     btn(r, "RESUME", 60, y - 19, 200, 38, H_P_RESUME, menu_fill(H_P_RESUME, 0xffe07a), 16, 0);
 }

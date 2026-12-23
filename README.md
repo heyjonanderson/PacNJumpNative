@@ -116,9 +116,12 @@ You need a Vita running custom firmware (the [Vita Hacks Guide](https://vita.hac
 
 This is basically untested on a real iPhone or iPad. It has only been tried in desktop browsers, so expect rough edges. If the sound drops out after you leave the page and come back, tap the screen once.
 
-1. Get your APK onto the device (AirDrop, iCloud Drive, or the Files app), open the [play page](https://heyjonanderson.github.io/PacNJumpNative/play.html) in Safari, and choose it. The game data is built on the device and kept in the browser's storage. Nothing is uploaded.
-2. Tap Share, then Add to Home Screen. The game opens fullscreen from there and works with no connection. Safari clears a website's saved data after about a week of not using it, but an app on the Home Screen keeps it.
-3. Tap Play. To steer by tilting, turn TILT on in Options > Controls and tap Allow when it asks about motion.
+1. Get your APK onto the device (AirDrop, iCloud Drive, or the Files app).
+2. Open the [play page](https://heyjonanderson.github.io/PacNJumpNative/play.html) in Safari, tap Share, then Add to Home Screen.
+3. Open the game from the Home Screen and choose your APK there. The game data is built on the device and kept in the app's storage. Nothing is uploaded. It runs fullscreen and works with no connection.
+4. Tap Play. To steer by tilting, tap Allow when it asks about motion, then turn TILT on in Options > Controls.
+
+You can also choose the APK and play right in Safari, but Safari and the Home Screen app do not share data, so each needs the APK once. Safari also clears a website's saved data after about a week of not using it.
 
 It also runs in a desktop browser with the keyboard, a mouse, or a game controller. The browser build is the SDL shell compiled with Emscripten (`web/play.html` loads it, and `pages.yml` builds it).
 

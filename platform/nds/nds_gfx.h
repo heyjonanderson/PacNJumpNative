@@ -11,7 +11,7 @@
  * from that one. Each cell is one or more tiles with their own 16-colour palette.
  *
  * What the DS cannot do: no additive blending (glow sprites are drawn as ordinary see-through sprites), 5 bits of transparency, one transparent
- * colour per texture (no soft edges), and about 1700 quads a frame.
+ * colour per texture (no soft edges), and 1536 quads a frame (6144 vertices).
  *
  * Included by nds_sdl.h, which has already defined SDL_FRect and the blend / scale mode constants. PNJ_NDS_HOST swaps the hardware for a software
  * rasteriser so the same code can be run and looked at on a PC. */
@@ -21,7 +21,7 @@
 #define NDS_SC 0.8f
 #define NDS_PAGE_W 1024
 #define NDS_PAGE_H 512
-#define NDS_MAXQ 1700
+#define NDS_MAXQ 1536
 #define NDS_NFONT 7
 static const int NDS_FONT_PX[NDS_NFONT] = { 26, 22, 18, 15, 12, 10, 8 };      /* glyph cell sizes in the page: level 0 is sheet 2 itself, level n is "sheet" 100 + n (make_ndspack.py) */
 
@@ -235,6 +235,16 @@ static void nq_quad(const float *p, int textured, float u0, float v0, float u1, 
     glTexCoord2t16(s1, t1); glVertex3v16((v16)(p[4] * 8.0f), (v16)(p[5] * 8.0f), (v16)z);
     glTexCoord2t16(s0, t1); glVertex3v16((v16)(p[6] * 8.0f), (v16)(p[7] * 8.0f), (v16)z);
 }
+/* Hands the 3D output to the other screen and starts capturing it. What was sent during a frame is shown on the NEXT one, so while the 3D output is on the
+ * lower screen (showing what was sent last time) the top screen's quads are sent, and the other way round. This has to happen inside the vertical blank,
+ * right after the buffers swap: done any later, the lines already drawn show the wrong half and the capture slips to the frame after. */
+static int nds_phase;
+static void nds_lcd_flip(void) {
+    while (REG_DISPCAPCNT & DCAP_ENABLE) ;
+    nds_phase ^= 1;
+    if (nds_phase) { lcdMainOnBottom(); vramSetBankC(VRAM_C_LCD); vramSetBankD(VRAM_D_SUB_SPRITE); REG_DISPCAPCNT = DCAP_BANK(2) | DCAP_ENABLE | DCAP_SIZE(3); }
+    else           { lcdMainOnTop();    vramSetBankD(VRAM_D_LCD); vramSetBankC(VRAM_C_SUB_BG);     REG_DISPCAPCNT = DCAP_BANK(3) | DCAP_ENABLE | DCAP_SIZE(3); }
+}
 static pnj_gfx *pnj_gfx_open(void) {
     pnj_gfx *g = &pnj_gfx_one;
     videoSetMode(MODE_0_3D);
@@ -257,23 +267,19 @@ static pnj_gfx *pnj_gfx_open(void) {
     glViewport(0, 0, 255, 191);
     vramSetBankA(VRAM_A_TEXTURE_SLOT0); vramSetBankB(VRAM_B_TEXTURE_SLOT1); vramSetBankE(VRAM_E_TEX_PALETTE);
     g->sc = NDS_SC; g->ca = 255;
+    swiWaitForVBlank(); nds_lcd_flip();
     return g;
 }
-/* Starts a frame and says which screen it is for (0 top, 1 touch). What is sent this frame is shown on the NEXT one, so while the 3D output is on the
- * lower screen (showing what was sent last time) the top screen's quads are sent, and the other way round. */
+/* Starts a frame and says which screen it is for (0 top, 1 touch): the one the 3D output is not on right now. */
 static int pnj_gfx_begin(pnj_gfx *g) {
-    static int phase;
-    while (REG_DISPCAPCNT & DCAP_ENABLE) ;
-    phase ^= 1;
-    if (phase) { lcdMainOnBottom(); vramSetBankC(VRAM_C_LCD); vramSetBankD(VRAM_D_SUB_SPRITE); REG_DISPCAPCNT = DCAP_BANK(2) | DCAP_ENABLE | DCAP_SIZE(3); g->screen = nds_swap; }
-    else       { lcdMainOnTop();    vramSetBankD(VRAM_D_LCD); vramSetBankC(VRAM_C_SUB_BG);     REG_DISPCAPCNT = DCAP_BANK(3) | DCAP_ENABLE | DCAP_SIZE(3); g->screen = !nds_swap; }
+    g->screen = nds_phase ? nds_swap : !nds_swap;
     glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrthof32(0, 256 * 8, 192 * 8, 0, -4096, 4096);
     glMatrixMode(GL_MODELVIEW); glLoadIdentity();
     nq_n = 0; nq_pid = 0;
     g->sc = NDS_SC; g->ox = 0.0f; g->oy = g->screen ? -192.0f : 0.0f;
     return g->screen;
 }
-static void pnj_gfx_end(pnj_gfx *g) { (void)g; glFlush(GL_TRANS_MANUALSORT); swiWaitForVBlank(); }
+static void pnj_gfx_end(pnj_gfx *g) { (void)g; glFlush(GL_TRANS_MANUALSORT); swiWaitForVBlank(); nds_lcd_flip(); }
 
 #else
 /* ================= PC test build: a software rasteriser with the DS's rules ================= */

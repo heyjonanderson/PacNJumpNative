@@ -59,7 +59,7 @@ static unsigned char *zip_read(const zip_t *z, int i, size_t *size) {
     if (p + 30 > z->n || rd32(z->d + p) != 0x04034b50) return 0;
     size_t start = p + 30 + rd16(z->d + p + 26) + rd16(z->d + p + 28);
     if (start + e->csize > z->n) return 0;
-    if (e->method == 0) { unsigned char *b = (unsigned char *)malloc(e->usize ? e->usize : 1); memcpy(b, z->d + start, e->usize); *size = e->usize; return b; }
+    if (e->method == 0) { if (e->usize != e->csize) return 0; unsigned char *b = (unsigned char *)malloc(e->usize ? e->usize : 1); if (!b) return 0; memcpy(b, z->d + start, e->usize); *size = e->usize; return b; }
     if (e->method != 8) return 0;
     int out = 0; char *b = stbi_zlib_decode_noheader_malloc((const char *)z->d + start, (int)e->csize, &out);
     if (!b || (Uint32)out != e->usize) { free(b); return 0; }

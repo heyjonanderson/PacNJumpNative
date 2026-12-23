@@ -351,10 +351,12 @@ static int import_thread(void *p) { (void)p; IJ.ok = import_apk(IJ.apk, IJ.out, 
 #else
 #define PNJ_IMPORT_STACK (1024 * 1024)
 #endif
+static void pack_reopen(void) { if (!PKF && PKN) { char p[sizeof pack_path]; memcpy(p, pack_path, sizeof p); pack_open_at(p, PKBASE); } }
 static int import_start(const char *apk, const char *outpath, int rm) {
     if (IJ.busy) return 0;
+    if (PKF) { SDL_CloseIO(PKF); PKF = NULL; }               /* importing over the pack in use: Windows will not replace a file that is still open */
     if (outpath) snprintf(IJ.out, sizeof IJ.out, "%s", outpath);
-    else { if (!data_dir()[0]) { snprintf(imp_msg, sizeof imp_msg, "no writable data folder"); return 0; } data_path(IJ.out, sizeof IJ.out, "pnj.pack"); }
+    else { if (!data_dir()[0]) { snprintf(imp_msg, sizeof imp_msg, "no writable data folder"); pack_reopen(); return 0; } data_path(IJ.out, sizeof IJ.out, "pnj.pack"); }
     snprintf(IJ.apk, sizeof IJ.apk, "%s", apk); IJ.rm = rm; IJ.done = 0; IJ.ok = 0; IJ.err[0] = 0; imp_prog(0, IS_OPEN); imp_shown = 0; imp_t0 = SDL_GetTicks();
 #if defined(__vita__) || defined(PNJ_N3DS)
     { SDL_PropertiesID tp = SDL_CreateProperties();                   /* the console default thread stacks are small */
@@ -365,14 +367,14 @@ static int import_start(const char *apk, const char *outpath, int rm) {
 #else
     IJ.th = SDL_CreateThread(import_thread, "import", NULL);
 #endif
-    if (!IJ.th) { snprintf(imp_msg, sizeof imp_msg, "could not start the import thread"); return 0; }
+    if (!IJ.th) { snprintf(imp_msg, sizeof imp_msg, "could not start the import thread"); pack_reopen(); return 0; }
     IJ.busy = 1; return 1;
 }
 /* call on the main thread once IJ.done: loads the new pack and sets imp_msg; returns 1 on success */
 static int import_finish(void) {
     SDL_WaitThread(IJ.th, NULL); IJ.th = NULL; IJ.busy = 0;
     if (IJ.rm) remove(IJ.apk);
-    if (!IJ.ok) { snprintf(imp_msg, sizeof imp_msg, "Import failed: %.200s", IJ.err); return 0; }
+    if (!IJ.ok) { snprintf(imp_msg, sizeof imp_msg, "Import failed: %.200s", IJ.err); pack_reopen(); return 0; }
     if (!pack_open(IJ.out)) { snprintf(imp_msg, sizeof imp_msg, "Import wrote %s but it could not be opened", IJ.out); return 0; }
     pack_load_maps(); data_loaded(); need_data = 0;
     snprintf(imp_msg, sizeof imp_msg, "Imported %d files from your APK.", PKN);
@@ -574,7 +576,7 @@ static void orient_apply(SDL_Window *w, SDL_Renderer *rr) {
         applied_int = wi;
     }
     if (applied_orient == SV.orient) return;
-#ifndef __vita__
+#if !defined(__vita__) && !defined(PNJ_WIIU)            /* fixed screens: on the Wii U a portrait window would be stretched over the whole TV */
     SDL_SetWindowMinimumSize(w, SV.orient ? 360 : 240, SV.orient ? 240 : 360);
     if (!(SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN)) {
         int ww, wh; SDL_GetWindowSize(w, &ww, &wh);
@@ -1243,7 +1245,7 @@ int main(int argc, char *argv[]) {
         dc_loading("DONE"); ld_note = 0; dc_audio_unhush();
     } else audio_init();
 #endif
-#if !defined(__ANDROID__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_SHIM) && !defined(PNJ_WEB)
+#if !defined(__ANDROID__) && !defined(__vita__) && !defined(PNJ_N3DS) && !defined(PNJ_SHIM) && !defined(PNJ_WEB) && !defined(PNJ_WIIU)
     if (need_data) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Game data needed", DATA_HELP, win);
 #endif
     if (seed) start_stage(0);
@@ -1275,7 +1277,7 @@ int main(int argc, char *argv[]) {
                     else { cap = -1; IN.left = IN.right = 0; }
                 } else if (rm) remove(f);
                 break; }
-            case SDL_EVENT_WILL_ENTER_BACKGROUND: paused = 1; audio_pause(1); break;
+            case SDL_EVENT_WILL_ENTER_BACKGROUND: if (ui_mode == UI_PLAY) paused = 1; audio_pause(1); break;
             case SDL_EVENT_DID_ENTER_FOREGROUND: audio_pause(0); break;
             case SDL_EVENT_KEY_DOWN: case SDL_EVENT_KEY_UP: {
                 int dn = e.type == SDL_EVENT_KEY_DOWN;

@@ -4,7 +4,7 @@ What stands between here and a public release. A tick means it passed. This is a
 
 Vita, 3DS and Dreamcast were tested for 0.9.0 and 0.9.1, so those checks are not repeated here. 0.9.2 is a preliminary release: DS, Wii U and iPhone are basically untested. Future platforms are in the README roadmap.
 
-**25 of 99 done, 0 problems.**
+**25 of 100 done, 0 problems.**
 
 ## New build page (next)
 
@@ -23,12 +23,13 @@ Get pacnjump.nds from the DS zip on the release page. Make pnj_ds.pack on a PC f
 - [ ] The DS zip on the release page holds pacnjump.nds and README-DS.txt, and the steps in the txt work as written
 - [ ] One-file ROM boots from the flashcart and finds its own data with nothing else on the card
 - [ ] Flashcart ROM with pnj_ds.pack beside it boots too
-- [ ] Every menu control is reachable with the stylus on the lower screen: main menu, stage select arrows, Options pages, Pause
+- [ ] Tap with the stylus: it registers, and every menu control is reachable on the lower screen: main menu, stage select arrows, Options pages, Pause
 - [ ] LOADING shows when the stage changes, the wait is short, and the stage starts clean
 - [ ] Help pages are readable at the new text size
 - [ ] L + Select swaps the screens and the stylus still lands where you tap
-- [ ] Play a stage: frame rate holds, no white edges on sprites, glow sprites look right
-- [ ] Music, effects and the power-up jingle play, and the stage music picks up after a power-up
+- [ ] Play a stage: no flicker, neither screen shows the other half, frame rate holds, no white edges on sprites, glow sprites look right
+- [ ] Music, effects and the power-up jingle play, and the stage music carries on (not the jingle) after a power-up. Pausing silences it
+- [ ] Close the lid mid-stage: it sleeps, and opening it comes back paused
 - [ ] Scores and settings are still there after a power-off
 
 ## Wii U (0.9.2)
@@ -43,7 +44,7 @@ Unzip the Wii U zip from the release page. pacnjump.wuhb goes in sd:/wiiu/apps/,
 - [ ] TV and GamePad both show the field, nothing stretched or cut off
 - [ ] Music, effects and the power-up jingle play
 - [ ] Settings and scores are still there after quitting and relaunching
-- [ ] Quit and the Home button both return to the Wii U menu cleanly
+- [ ] Quit in the main and pause menus, and the Home button, all return to the Wii U menu cleanly
 - [ ] Pro Controller or a Wii Remote, if you have one _(optional)_
 
 ## Tilt steering (0.9.2)
@@ -85,7 +86,7 @@ The play page, heyjonanderson.github.io/PacNJumpNative/play.html. It has never r
 - [ ] One tap on Play turns sound on and it stays on
 - [ ] With the ringer switch on silent, the game still has sound
 - [ ] Switch to another app, come back, and the sound resumes, or comes back after one tap
-- [ ] Add to Home Screen: it opens fullscreen, works with no connection, and still has the game data after a few days
+- [ ] Add to Home Screen first, then choose the APK inside it: it opens fullscreen, works with no connection, and still has the game data after a few days
 - [ ] Options > Controls > TILT asks for motion permission, and tilting steers
 - [ ] Desktop browser: keyboard and a game controller work _(optional)_
 

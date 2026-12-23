@@ -233,7 +233,10 @@ static int pnj_xlate(const SDL_Event *s, pnj_Event *e) {
     return 0;
 }
 static bool pnj_PollEvent(pnj_Event *e) { SDL_Event s; while (SDL_PollEvent(&s)) if (pnj_xlate(&s, e)) return true; return false; }
-static inline bool pnj_PushEvent(pnj_Event *e) { (void)e; return true; }
+static inline bool pnj_PushEvent(pnj_Event *e) {              /* the shell only pushes one kind: its Quit buttons */
+    SDL_Event s; if (e->type != SDL_EVENT_QUIT) return false;
+    SDL_zero(s); s.type = SDL_QUIT; return SDL_PushEvent(&s) > 0;
+}
 #define SDL_Event pnj_Event
 #define SDL_PollEvent pnj_PollEvent
 #define SDL_PushEvent pnj_PushEvent

@@ -14,7 +14,20 @@ enum { A_SELECT = 24, A_DECIDE, A_CANCEL, A_GAMEOVER, A_HISCORE, A_EAT_ITEM, A_W
 
 typedef struct { char name[32]; nda_t s; int pin; } nmus_t;
 static nmus_t NMC[3]; static int nmus_cur = -1, nmus_ch = -1, nmus_vol = -1, nmus_paused;
-static int nheld_ch = -1, nheld_slot = -1; static char nheld_name[32];      /* the stage track, paused on its own channel while the power-up jingle plays */
+static int nheld_ch = -1, nheld_slot = -1; static char nheld_name[32];      /* the stage track, held on its own channel while the power-up jingle plays */
+/* The DS cannot pause a channel: stopping one frees it (the next sound takes it) and starting it again plays from the top. So a held track keeps its channel,
+ * silent and slowed to 256 samples a second, the slowest the hardware goes. A six second power-up moves it on by less than a tenth of a second. */
+static void nch_hold(int ch) {
+#ifndef PNJ_NDS_HOST
+    if (ch >= 0) { soundSetVolume(ch, 0); soundSetFreq(ch, 256); }
+#endif
+}
+static void nch_release(int ch, int slot) {                  /* back to speed; audio_music sets the volume right after (nmus_vol = -1) */
+    nmus_vol = -1;
+#ifndef PNJ_NDS_HOST
+    if (ch >= 0 && slot >= 0) soundSetFreq(ch, (u16)NMC[slot].s.rate);
+#endif
+}
 static void nheld_drop(void) {
 #ifndef PNJ_NDS_HOST
     if (nheld_ch >= 0) soundKill(nheld_ch);
@@ -28,7 +41,11 @@ static int nda_load(const char *file, nda_t *o) {
     if (!d || n < 24 || memcmp(d, "NDA1", 4)) { free(d); return 0; }
     uint32_t rate, len; memcpy(&rate, d + 4, 4); memcpy(&len, d + 12, 4);
     if (len > n - 16 || len < 8 || rate < 4000) { free(d); return 0; }
-    o->base = d; o->data = d + 16; o->len = len & ~3u; o->rate = rate; return 1;
+    o->base = d; o->data = d + 16; o->len = len & ~3u; o->rate = rate;
+#ifndef PNJ_NDS_HOST
+    DC_FlushRange(d, (u32)n);                                /* the sound hardware reads main memory, not the CPU's cache */
+#endif
+    return 1;
 }
 static void nda_free(nda_t *o) { free(o->base); memset(o, 0, sizeof *o); }
 static int nds_vol(float v) { int i = (int)(v * 127.0f + 0.5f); return i < 0 ? 0 : i > 127 ? 127 : i; }
@@ -72,29 +89,29 @@ static void audio_play(int slot) {
 static void audio_music(const char *track) {
     if (!aud_dev) return;
     int want_vol = mus_on ? nds_vol(mus_vol) : 0;
+    if (!strcmp(track, "#pause")) {                          /* the game is paused: whatever is playing holds its place */
+        if (!nmus_paused) { nmus_paused = 1; nch_hold(nmus_ch); }
+        snprintf(mus_want, sizeof mus_want, "%s", track); return;
+    }
+    if (nmus_paused) { nmus_paused = 0; nch_release(nmus_ch, nmus_cur); }
     if (strcmp(track, mus_want)) {
         snprintf(mus_want, sizeof mus_want, "%s", track);
         if (!track[0]) { nheld_drop(); nmus_stop(); }
         else if (nheld_ch >= 0 && !strcmp(track, nheld_name)) {          /* the power-up is over: the stage track carries on from where it was */
             nmus_stop(); nmus_ch = nheld_ch; nmus_cur = nheld_slot; snprintf(mus_name, sizeof mus_name, "%s", track);
-            nheld_ch = -1; nheld_slot = -1; nheld_name[0] = 0; nmus_vol = -1;
-#ifndef PNJ_NDS_HOST
-            soundResume(nmus_ch);
-#endif
+            nheld_ch = -1; nheld_slot = -1; nheld_name[0] = 0; nch_release(nmus_ch, nmus_cur);
         }
         else if (strcmp(track, mus_name)) {
             int slot = nmus_get(track);
             if (slot >= 0 && !strcmp(track, "wakawaka") && nmus_ch >= 0 && nheld_ch < 0) {      /* power-up: hold the stage track, do not stop it */
                 nheld_ch = nmus_ch; nheld_slot = nmus_cur; snprintf(nheld_name, sizeof nheld_name, "%s", mus_name);
-#ifndef PNJ_NDS_HOST
-                soundPause(nheld_ch);
-#endif
+                nch_hold(nheld_ch);
                 nmus_ch = -1; nmus_cur = -1; mus_name[0] = 0;
             } else if (slot >= 0 && nheld_ch >= 0) nheld_drop();
             if (slot >= 0) {                                  /* a track that is not in the pack leaves the current one playing */
                 nmus_stop(); nmus_cur = slot; snprintf(mus_name, sizeof mus_name, "%s", track); nmus_vol = want_vol;
 #ifndef PNJ_NDS_HOST
-                nmus_ch = soundPlaySample(NMC[slot].s.data, SoundFormat_ADPCM, NMC[slot].s.len, (u16)NMC[slot].s.rate, (u8)want_vol, 64, true, 1);
+                nmus_ch = soundPlaySample(NMC[slot].s.data, SoundFormat_ADPCM, NMC[slot].s.len - 4, (u16)NMC[slot].s.rate, (u8)want_vol, 64, true, 1);      /* loops back to just after the 4-byte header; the length is the looped part only */
 #endif
             }
         }
@@ -106,10 +123,7 @@ static void audio_music(const char *track) {
 #endif
     }
 }
-static void audio_pause(int p) {
-    if (nmus_ch < 0 || p == nmus_paused) return;
-    nmus_paused = p;
-#ifndef PNJ_NDS_HOST
-    if (p) soundPause(nmus_ch); else soundResume(nmus_ch);
-#endif
+static void audio_pause(int p) {                            /* the lid was shut or opened; a paused game is already holding its music */
+    if (nmus_ch < 0 || nmus_paused) return;
+    if (p) nch_hold(nmus_ch); else nch_release(nmus_ch, nmus_cur);
 }

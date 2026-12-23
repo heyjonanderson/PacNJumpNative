@@ -183,7 +183,7 @@ static void pnj_push_button(int b, int down) {
 static void pnj_push_finger(Uint32 type, float nx, float ny) {
     SDL_Event e; SDL_zero(e); e.type = type; e.tfinger.touchID = 1; e.tfinger.fingerID = 1; e.tfinger.x = nx; e.tfinger.y = ny; SDL_PushEvent(&e);
 }
-enum { NK_A = 1, NK_B = 2, NK_SELECT = 4, NK_START = 8, NK_RIGHT = 16, NK_LEFT = 32, NK_UP = 64, NK_DOWN = 128, NK_R = 256, NK_L = 512, NK_X = 1024, NK_Y = 2048, NK_TOUCH = 4096 };   /* the DS's own key bits */
+enum { NK_A = 1, NK_B = 2, NK_SELECT = 4, NK_START = 8, NK_RIGHT = 16, NK_LEFT = 32, NK_UP = 64, NK_DOWN = 128, NK_R = 256, NK_L = 512, NK_X = 1024, NK_Y = 2048, NK_TOUCH = 4096 };   /* the DS's own button bits, and a bit of our own for the pen */
 #ifdef PNJ_NDS_HOST
 /* PNJ_NDS_KEYS is "frame:keys:tx:ty,frame:keys:tx:ty,...": from that frame on these keys are held (NK_* bits, decimal) and, with NK_TOUCH, the pen is at tx,ty */
 static void host_keys(unsigned *held, int *tx, int *ty) {
@@ -207,8 +207,12 @@ static void pnj_nds_pump(void) {
 #ifdef PNJ_NDS_HOST
     host_keys(&b, &tx, &ty);
 #else
-    scanKeys(); b = keysHeld();
-    if (b & KEY_TOUCH) { touchPosition tp; touchRead(&tp); tx = tp.px; ty = tp.py; }
+    /* pmMainLoop puts the DS to sleep when the lid is shut and says when the system wants the program to end (the DSi's power button) */
+    if (!pmMainLoop()) { SDL_Event q; SDL_zero(q); q.type = SDL_EVENT_QUIT; SDL_PushEvent(&q); }
+    scanKeys(); unsigned raw = keysHeld(); b = raw & 0xfff;                      /* bits 0 to 11 are the buttons, in the NK_* order; KEY_TOUCH and KEY_LID sit elsewhere and have moved between libnds versions */
+    if (raw & KEY_TOUCH) { touchPosition tp; touchRead(&tp); tx = tp.px; ty = tp.py; b |= NK_TOUCH; }
+    { static int lid; int l = (raw & KEY_LID) != 0;                               /* lid shut: pause */
+      if (l != lid) { lid = l; SDL_Event f; SDL_zero(f); f.type = l ? SDL_EVENT_WINDOW_FOCUS_LOST : SDL_EVENT_WINDOW_FOCUS_GAINED; SDL_PushEvent(&f); } }
 #endif
     if ((b & NK_SELECT) && !(prev & NK_SELECT) && (b & NK_L)) nds_swap ^= 1;
     for (unsigned i = 0; i < sizeof map / sizeof map[0]; i++) { unsigned m = map[i].k; if ((b & m) != (prev & m)) pnj_push_button(map[i].b, (b & m) != 0); }

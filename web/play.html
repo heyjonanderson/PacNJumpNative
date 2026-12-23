@@ -71,10 +71,10 @@
 
   <h2>On an iPhone or iPad</h2>
   <ol>
-    <li>Open this page in Safari and choose your APK. Wait for the checkmarks.</li>
-    <li>Tap Share, then Add to Home Screen. Pac'N-Jump opens fullscreen from there and works with no connection.</li>
-    <li>Open it from the Home Screen and tap Play. Safari clears a website's saved data after about a week of not using it, but an app on the Home Screen keeps it.</li>
-    <li>To steer by tilting, turn TILT on in Options > Controls. Tap Allow when it asks about motion.</li>
+    <li>Open this page in Safari, tap Share, then Add to Home Screen.</li>
+    <li>Open Pac'N-Jump from the Home Screen and choose your APK there. Wait for the checkmarks, then tap Play. It runs fullscreen and works with no connection.</li>
+    <li>You can also play right here in Safari, but the two do not share data, so an APK chosen here has to be chosen again in the Home Screen app. Safari also clears a website's saved data after about a week of not using it.</li>
+    <li>To steer by tilting, tap Allow when Play asks about motion, then turn TILT on in Options > Controls.</li>
   </ol>
   <details><summary>Notes</summary>
     <p>The game data is kept in this browser's own storage. A different browser, or clearing site data, means choosing the APK again.</p>
@@ -129,6 +129,7 @@ async function importApk(f) {
     const apk = new Uint8Array(await f.arrayBuffer());
     const { pack } = await buildPack(apk, (t) => logLine(t));
     FS.writeFile(PACK, pack); await sync(false);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}      // ask the browser not to clear it
     logLine('Saved in this browser'); say('');
     show('ready');
   } catch (e) { say(e && e.message || String(e), true); }
@@ -155,7 +156,11 @@ async function play() {
   const wake = () => { try { const c = M.SDL3 && M.SDL3.audioContext; if (c && c.state !== 'running') c.resume().catch(() => {}); } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   window.addEventListener('pageshow', wake);
-  ['touchstart', 'pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, wake, { passive: true }));
+  // iOS only counts the end of a touch as permission to start sound; other browsers take the press
+  ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'].forEach((t) => window.addEventListener(t, wake, { passive: true, capture: true }));
+  // keep the screen on: steering by tilt never touches it
+  const awake = () => { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').catch(() => {}); };
+  awake(); document.addEventListener('visibilitychange', awake);
   try { await M.callMain([]); } catch (e) { if (e !== 'unwind') console.warn(e); }
 }
 
