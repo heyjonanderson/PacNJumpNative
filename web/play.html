@@ -46,7 +46,7 @@
 <main>
   <h1>Pac'N-Jump in your browser</h1>
   <p>The 2011 game was pulled from the stores. This is a rebuilt version that plays right here, on a phone, tablet, or computer. It ships with none of the original art or sound: you give it your own copy of the original Android APK once, and it builds the game data on your device.</p>
-  <p>Everything happens in your browser. Your APK is not uploaded anywhere. Looking for an installable Android app instead? <a href="index.html">Build one here.</a></p>
+  <p>Everything happens in your browser. Your APK is not uploaded anywhere. Looking for another version? <a href="./#android">Build one here.</a></p>
 
   <div class="card" id="loading"><p id="loadmsg">Loading the game...</p></div>
 
@@ -109,6 +109,18 @@ async function boot() {
     $('loadmsg').textContent = 'Could not start the game: ' + (e && e.message || e); return;
   }
   show(hasPack() ? 'ready' : 'import');
+  const given = await handoff();
+  if (given) { show('import'); importApk(given); }
+}
+
+// an APK chosen on the build page (index.html) arrives through IndexedDB; take it and delete it
+async function handoff() {
+  try {
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('pnj-handoff', 1); r.onupgradeneeded = () => r.result.createObjectStore('apk'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const got = await new Promise((res, rej) => { const t = db.transaction('apk', 'readwrite'), st = t.objectStore('apk'), q = st.get('file'); st.delete('file'); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); });
+    db.close();
+    return got ? new File([got.bytes], got.name) : null;
+  } catch (e) { return null; }
 }
 
 async function importApk(f) {

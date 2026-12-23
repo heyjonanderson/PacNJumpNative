@@ -2,7 +2,7 @@
 name: WiiU
 on:
   push:
-    branches: ['wiiu', next]
+    branches: ['wiiu', next, main]
     tags: ['v*']
     paths-ignore: ['web/**', 'android/**', '*.md']
   workflow_dispatch:

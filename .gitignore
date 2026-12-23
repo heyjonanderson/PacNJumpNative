@@ -24,3 +24,6 @@ __pycache__/
 
 # browser build output (CI builds it into web/play/)
 web/play/
+# added to the site by the Pages deploy
+web/ds/
+web/wiiu/

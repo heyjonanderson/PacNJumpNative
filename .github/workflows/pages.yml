@@ -5,8 +5,8 @@ on:
   push:
     branches: [main, sdl3, next, web]
     paths: ['web/**', 'android/**', 'core/**', 'platform/**', 'third_party/**', 'CMakeLists.txt', '.github/workflows/pages.yml']
-  workflow_run:                       # a new Dreamcast build means a new disc template for the Dreamcast page
-    workflows: [Dreamcast]
+  workflow_run:                       # a new console build means a new file for the build page to start from
+    workflows: [Dreamcast, DS, WiiU]
     types: [completed]
     branches: [dreamcast, main]
   workflow_dispatch:
@@ -91,6 +91,21 @@ jobs:
             cdi=$(find /tmp/dc -name pacnjump-dc.cdi | head -1); js=$(find /tmp/dc -name pacnjump-dc.json | head -1)
             if [ -n "$cdi" ] && [ -n "$js" ]; then cp "$cdi" web/dc/pacnjump-dc.cdi; cp "$js" web/dc/pacnjump-dc.json; ls -la web/dc; else echo "no Dreamcast template in that run"; fi
           else echo "no successful Dreamcast build yet"; fi
+      - name: DS and Wii U programs (from the latest successful build on main, or else the latest release)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          add() {   # workflow, artifact pattern, release zip pattern, file, folder
+            id=$(gh run list -R "$GITHUB_REPOSITORY" -w "$1" -b main -s success -L 1 --json databaseId -q '.[0].databaseId' || true)
+            [ -z "$id" ] || gh run download "$id" -R "$GITHUB_REPOSITORY" -p "$2" -D "/tmp/$5" || true
+            f=$(find "/tmp/$5" -name "$4" 2>/dev/null | head -1)
+            if [ -z "$f" ] && gh release download -R "$GITHUB_REPOSITORY" -p "$3" -D "/tmp/$5-release"; then
+              unzip -j /tmp/$5-release/*.zip "*$4" -d "/tmp/$5" || true
+              f=$(find "/tmp/$5" -name "$4" | head -1)
+            fi
+            if [ -n "$f" ]; then mkdir -p "web/$5" && cp "$f" "web/$5/$4" && ls -l "web/$5"; else echo "::warning::no $4 for the build page"; fi
+          }
+          add DS 'pacnjump-nds-*' 'PacNJump-*-DS.zip' pacnjump.nds ds
+          add WiiU 'pacnjump-wiiu' 'PacNJump-*-WiiU.zip' pacnjump.wuhb wiiu
       - name: Leave out the dev test scripts
         run: rm -f web/test_*.mjs
       - uses: actions/configure-pages@v5

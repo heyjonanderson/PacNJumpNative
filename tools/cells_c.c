@@ -1,5 +1,5 @@
 /* Prints every sprite cell the core draws: "sprite col row vrow" per line. Runs each stage at several start levels with a random-walk tilt and
- * collects the draw list after every step. tools/make_ndpack.py reads this to know which animation cells to pack for the DS.
+ * collects the draw list after every step. web/nds_cells.txt is its output, and both DS builders read that to know which animation cells to pack for the DS.
  *   gcc -std=c99 -O2 core/pnj_core.c tools/cells_c.c -lm -o cells_c && ./cells_c > nds_cells.txt */
 #include <stdio.h>
 #include <stdlib.h>

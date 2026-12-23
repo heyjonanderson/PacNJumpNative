@@ -14,7 +14,7 @@ CFLAGS   := -std=gnu99 -O2 -ffp-contract=off -Wall -Wno-unused -Wno-misleading-i
             -mcpu=750 -meabi -mhard-float -ffunction-sections -fdata-sections \
             -D__WIIU__ -D__WUT__ -DPNJ_WIIU \
             -I$(ROOT)/core -I$(ROOT)/third_party/stb $(foreach p,$(PORTLIBS),-I$(p)/include) -I$(DEVKITPRO)/wut/include
-LDFLAGS  := -specs=$(DEVKITPRO)/wut/share/wut.specs -Wl,-Map,$(BUILD)/pnj.map $(foreach p,$(PORTLIBS),-L$(p)/lib) -L$(DEVKITPRO)/wut/lib
+LDFLAGS  := -specs=$(DEVKITPRO)/wut/share/wut.specs -Wl,-Map,$(BUILD)/pnj.map -Wl,--wrap,VPADRead $(foreach p,$(PORTLIBS),-L$(p)/lib) -L$(DEVKITPRO)/wut/lib
 LIBS     := -lSDL2 -lwut -lm
 
 all: $(BUILD)/pacnjump.wuhb

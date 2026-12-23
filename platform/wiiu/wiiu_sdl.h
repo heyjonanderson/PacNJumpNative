@@ -308,4 +308,28 @@ static inline bool pnj_ConvertAudioSamples(const pnj_AudioSpec *a, const Uint8 *
 #define SDL_LoadWAV_IO pnj_LoadWAV_IO
 #define SDL_ConvertAudioSamples pnj_ConvertAudioSamples
 
+/* ---------- GamePad motion (tilt steering) ---------- */
+/* wiiu-sdl2 has no sensor support, and only one reader gets each VPADRead sample, so SDL's own call is wrapped (-Wl,--wrap,VPADRead in the
+ * Makefile) and the accelerometer is copied as it goes by. */
+#ifdef PNJ_WIIU_HOST
+static inline int pnj_wiiu_accel(float *out) { (void)out; return 0; }
+#else
+#include <vpad/input.h>
+static float pnj_vpad_acc[3]; static int pnj_vpad_seen;
+int32_t __real_VPADRead(VPADChan chan, VPADStatus *buffers, uint32_t count, VPADReadError *error);
+int32_t __wrap_VPADRead(VPADChan chan, VPADStatus *buffers, uint32_t count, VPADReadError *error);
+int32_t __wrap_VPADRead(VPADChan chan, VPADStatus *buffers, uint32_t count, VPADReadError *error) {
+    int32_t n = __real_VPADRead(chan, buffers, count, error);
+    if (n > 0 && chan == VPAD_CHAN_0 && buffers) {      /* the accelerometer is at 0x1C of VPADStatus, in g (wut has spelled the field two ways) */
+        memcpy(pnj_vpad_acc, (const char *)&buffers[0] + 0x1C, sizeof pnj_vpad_acc); pnj_vpad_seen = 1;
+    }
+    return n;
+}
+/* m/s^2 with x pointing the way Android reports it (pnj_tilt_from_accel). The sign has not been checked on a console: TILT FLIPPED reverses it. */
+static inline int pnj_wiiu_accel(float *out) {
+    if (!pnj_vpad_seen) return 0;
+    out[0] = -pnj_vpad_acc[0] * 9.80665f; out[1] = 0; out[2] = 0; return 1;
+}
+#endif
+
 #endif

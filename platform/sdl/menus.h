@@ -17,7 +17,7 @@ typedef struct { uint32_t magic; int sfx_on, mus_on; float sfx_vol, mus_vol; int
                  int intscale;               /* 0 smooth scaling, 1 whole-number scale with sharp pixels (desktop) */
                  int hdr;                    /* 0 SDR output, 1 ask for HDR output (desktop; only does anything on an HDR display) */
                  int ver;                    /* settings revision: 1 = the 3DS defaults to the analog touch pad */
-                 int tilt;                   /* steer by tilting the device (Android, Vita): 0 off, 1 on, 2 on with the direction flipped */ } save_t;
+                 int tilt;                   /* steer by tilting the device (Android, Vita, Wii U, browser): 0 off, 1 on, 2 on with the direction flipped */ } save_t;
 static save_t SV;
 
 /* The last kind of input the player used. It picks the prompt wording ("TOUCH SCREEN" or "PRESS ANYTHING") and, in AUTO, whether the
@@ -30,7 +30,7 @@ static int in_dev = IND_PAD;
 #else
 static int in_dev = IND_KEY;
 #endif
-#if defined(__ANDROID__) || defined(__vita__) || defined(PNJ_TILT_TEST) || defined(__EMSCRIPTEN__)
+#if defined(__ANDROID__) || defined(__vita__) || defined(PNJ_TILT_TEST) || defined(__EMSCRIPTEN__) || defined(PNJ_WIIU)
 #define PNJ_TILT 1          /* the device has an accelerometer; PNJ_TILT_TEST fakes one on a PC (PNJ_TILT_FAKE="ax,ay") */
 static void tilt_sync(void);
 #endif

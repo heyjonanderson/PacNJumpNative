@@ -4,7 +4,17 @@ What stands between here and a public release. A tick means it passed. This is a
 
 Vita, 3DS and Dreamcast were tested for 0.9.0 and 0.9.1, so those checks are not repeated here. 0.9.2 is a preliminary release: DS, Wii U and iPhone are basically untested. Future platforms are in the README roadmap.
 
-**25 of 93 done, 0 problems.**
+**25 of 99 done, 0 problems.**
+
+## New build page (next)
+
+One page with a version picker. It is on the next branch, so test these after it is merged to main.
+
+- [ ] Android: the APK from the new page installs and plays
+- [ ] DS: pacnjump_full.nds downloaded from the page boots on the flashcart and plays with sound
+- [ ] Wii U: the zip from the page, both items copied into wiiu/apps/, launches and finds its data
+- [ ] iPhone: pick the browser option, choose the APK, and it lands in the player and imports
+- [ ] Dreamcast: a CDI from the new page boots _(optional)_
 
 ## Nintendo DS (0.9.2)
 
@@ -44,6 +54,7 @@ Options > Controls > TILT. The values came from the original APK. It has only ru
 - [ ] LG G8: the dead zone and sensitivity feel like the original
 - [ ] Vita: tilting steers and the setting persists
 - [ ] Vita in TATE mode: tilt follows the rotated screen
+- [ ] Wii U: with TILT on, tilting the GamePad steers. If it steers backwards, TILT FLIPPED fixes it, and tell me so I change the default
 
 ## Music and 3DS audio (0.9.2)
 

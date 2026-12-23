@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pac'N-Jump for Android: build your APK</title>
+<title>Pac'N-Jump: build your copy</title>
 <style>
   :root { --bg:#10131c; --card:#181d2b; --line:#2a3148; --text:#e8ebf4; --dim:#9aa3bd; --accent:#ffd60a; --ok:#5fd38d; --bad:#ff6b6b; }
   @media (prefers-color-scheme: light) { :root { --bg:#f4f5f9; --card:#fff; --line:#d8dce8; --text:#171b28; --dim:#5b6480; --accent:#b8860b; --ok:#1a8f4a; --bad:#c62828; } }
@@ -13,98 +13,133 @@
   h1 { font-size:26px; margin:0 0 8px; }
   h2 { font-size:17px; margin:32px 0 8px; }
   h3 { font-size:15px; margin:20px 0 4px; }
-  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; }
   p { margin:8px 0; color:var(--dim); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:20px; }
+  a { color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin:20px 0 0; }
+  fieldset { min-width:0; } legend { font-weight:600; float:left; width:100%; margin-bottom:8px; }
+  label.ver { display:flex; gap:10px; align-items:baseline; clear:both; padding:7px 0; cursor:pointer; }
+  label.ver input { accent-color:var(--accent); }
+  label.ver small { display:block; color:var(--dim); font-size:14px; }
   #drop { border:2px dashed var(--line); border-radius:12px; padding:36px 16px; text-align:center; cursor:pointer; color:var(--dim); }
   #drop.over { border-color:var(--accent); color:var(--text); }
   #drop strong { color:var(--text); display:block; font-size:18px; margin-bottom:4px; }
   input[type=file] { display:none; }
   ul.log { list-style:none; margin:16px 0 0; padding:0; color:var(--dim); font-size:15px; }
   ul.log li::before { content:"\2713  "; color:var(--ok); }
+  #bar { height:8px; background:var(--line); border-radius:4px; margin-top:16px; overflow:hidden; }
+  #bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
   #msg { margin-top:12px; min-height:1.5em; }
   #msg.err { color:var(--bad); }
   a.btn, button { display:inline-block; background:var(--accent); color:#1a1400; border:0; border-radius:8px; padding:12px 20px; font-weight:600; font-size:16px; font-family:inherit; text-decoration:none; cursor:pointer; margin-top:12px; }
-  a.btn[hidden] { display:none; }
+  [hidden] { display:none !important; }
   ol { color:var(--dim); padding-left:22px; } ol li { margin:6px 0; }
-  code { background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:14px; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:14px; overflow-wrap:anywhere; }
   details { margin-top:12px; color:var(--dim); } summary { cursor:pointer; color:var(--text); }
+  .note { border-left:3px solid var(--accent); padding:2px 12px; }
   .small { font-size:14px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Pac'N-Jump for Android</h1>
-  <p>The 2011 game was pulled from the stores. This is a rebuilt version that runs on current Android phones. It ships with none of the original art or sound: you give it your own copy of the original Android APK, and this page builds an installable app from it.</p>
-  <p>Everything happens in your browser. Your APK is not uploaded anywhere. Looking for the Dreamcast version? <a href="dreamcast.html">Build a disc image here.</a> On an iPhone, or want to play without installing anything? <a href="play.html">Play it in your browser.</a></p>
+  <h1>Pac'N-Jump</h1>
+  <p>The 2011 game was pulled from the stores. This is a rebuilt version. It ships with none of the original art or sound: you give this page your own copy of the original Android APK, and it builds the version you pick.</p>
+  <p>Everything happens in your browser. Your APK is not uploaded anywhere.</p>
+
+  <fieldset class="card">
+    <legend>1. Pick a version</legend>
+    <label class="ver"><input type="radio" name="ver" value="android"><span>Android<small>An app you install</small></span></label>
+    <label class="ver"><input type="radio" name="ver" value="browser"><span>iPhone, iPad, or any browser<small>Plays right in the browser</small></span></label>
+    <label class="ver"><input type="radio" name="ver" value="ds"><span>Nintendo DS<small>For a flashcart</small></span></label>
+    <label class="ver"><input type="radio" name="ver" value="wiiu"><span>Wii U<small>For the SD card, with Aroma</small></span></label>
+    <label class="ver"><input type="radio" name="ver" value="dreamcast"><span>Sega Dreamcast<small>A disc image</small></span></label>
+  </fieldset>
 
   <div class="card">
     <div id="drop" tabindex="0" role="button" aria-label="Choose the original Pac'N-Jump APK">
-      <strong>Drop your original Pac'N-Jump APK here</strong>
+      <strong>2. Drop your original Pac'N-Jump APK here</strong>
       or tap to choose the file
     </div>
     <input id="file" type="file" accept=".apk,application/vnd.android.package-archive,application/octet-stream">
+    <button id="again" hidden></button>
+    <div id="bar" hidden><i></i></div>
     <ul class="log" id="log"></ul>
-    <div id="msg"></div>
-    <a id="dl" class="btn" hidden>Download PacNJump.apk</a>
+    <div id="msg" role="status"></div>
+    <a id="dl" class="btn" hidden></a>
   </div>
 
-  <h2>Installing it</h2>
-  <p>Needs a 64-bit Android phone running Android 7.0 or newer. Pick one of the two ways below.</p>
+  <section data-ver="android" hidden>
+    <h2>Installing it</h2>
+    <p>Needs a 64-bit Android phone running Android 7.0 or newer. Pick one of the two ways below.</p>
+    <h3>Option 1: build and install on the phone</h3>
+    <ol>
+      <li>Open this page on the phone and choose your original APK. It builds the app in the browser.</li>
+      <li>Tap Download, then open the finished APK from your Files app or the browser's download list.</li>
+      <li>Android will ask you to allow installs from that app (Files, Chrome, whichever opened it). Turn that on for it once.</li>
+      <li>If Play Protect warns about an app it hasn't seen, tap More details, then Install anyway.</li>
+    </ol>
+    <h3>Option 2: build on a computer and copy it over</h3>
+    <ol>
+      <li>Build the APK on the computer and download <code>PacNJump.apk</code>.</li>
+      <li>Plug the phone in with a USB cable, set it to File Transfer, and copy the APK into the phone's Downloads folder. Sending it to yourself by email or a cloud drive works too.</li>
+      <li>On the phone, open Files, go to Downloads and tap the APK.</li>
+      <li>Allow installs from Files when Android asks, and tap Install anyway if Play Protect warns about it.</li>
+    </ol>
+    <details class="small"><summary>Notes</summary>
+      <p>The app is signed with a key this page creates and keeps in your browser. Building again in the same browser gives an APK that updates the installed one. A different browser makes a different key, so uninstall the old copy first.</p>
+    </details>
+  </section>
 
-  <h3>Option 1: build and install on the phone</h3>
-  <ol>
-    <li>Open this page on the phone and choose your original APK. It builds the app in the browser.</li>
-    <li>Tap Download, then open the finished APK from your Files app or the browser's download list.</li>
-    <li>Android will ask you to allow installs from that app (Files, Chrome, whichever opened it). Turn that on for it once.</li>
-    <li>If Play Protect warns about an app it hasn't seen, tap More details, then Install anyway.</li>
-  </ol>
+  <section data-ver="browser" hidden>
+    <h2>Playing in the browser</h2>
+    <p class="note">Not tested on a real iPhone or iPad yet.</p>
+    <p>Choosing your APK here takes you to the <a href="play.html">player</a>, which builds the game data and keeps it in this browser.</p>
+    <h3>On an iPhone or iPad</h3>
+    <ol>
+      <li>Open this page in Safari and choose your APK. Wait for the checkmarks.</li>
+      <li>On the player, tap Share, then Add to Home Screen. Pac'N-Jump opens fullscreen from there and works with no connection.</li>
+      <li>The Home Screen app keeps its own storage, so choose your APK once more the first time you open it.</li>
+      <li>To steer by tilting, turn TILT on in Options &gt; Controls. Tap Allow when it asks about motion.</li>
+    </ol>
+  </section>
 
-  <h3>Option 2: build on a computer and copy it over</h3>
-  <ol>
-    <li>Build the APK on the computer and download <code>PacNJump.apk</code>.</li>
-    <li>Plug the phone in with a USB cable, set it to File Transfer, and copy the APK into the phone's Downloads folder. Sending it to yourself by email or a cloud drive works too.</li>
-    <li>On the phone, open Files, go to Downloads and tap the APK.</li>
-    <li>Allow installs from Files when Android asks, and tap Install anyway if Play Protect warns about it.</li>
-  </ol>
-  <details class="small"><summary>Notes</summary>
-    <p>The app is signed with a key this page creates and keeps in your browser. Building again in the same browser gives an APK that updates the installed one. A different browser makes a different key, so uninstall the old copy first.</p>
-    <p>The source for the game and this page is in the repository. This is a fan project and is not affiliated with Namco or Bandai Namco.</p>
-  </details>
+  <section data-ver="ds" hidden>
+    <h2>Putting it on a DS</h2>
+    <p class="note">Not tested on a DS yet. It has only run in a test harness on a PC.</p>
+    <p>You need a DS, DS Lite or DSi with a flashcart that runs homebrew.</p>
+    <ol>
+      <li>Download <code>pacnjump_full.nds</code>. It is the game with your data inside.</li>
+      <li>Copy it to the flashcart's SD card: the top folder, or <code>/pacnjump</code>, <code>/nds</code>, <code>/roms</code>, <code>/games</code> or <code>/homebrew</code>.</li>
+      <li>Start it from the flashcart menu. Everything is on the touch screen, and L + Select swaps the two screens.</li>
+    </ol>
+    <p class="small">If you got <code>pnj_ds.pack</code> instead, put it in the same folder as <code>pacnjump.nds</code> from the <a href="https://github.com/heyjonanderson/PacNJumpNative/releases/latest">latest release</a>.</p>
+  </section>
+
+  <section data-ver="wiiu" hidden>
+    <h2>Putting it on a Wii U</h2>
+    <p class="note">Not tested on a console yet.</p>
+    <p>You need a Wii U running <a href="https://aroma.foryour.cafe/">Aroma</a>.</p>
+    <ol>
+      <li>Download <code>pacnjump-wiiu.zip</code> and unzip it. You get <code>pacnjump.wuhb</code> and a <code>pnj</code> folder.</li>
+      <li>Copy both into <code>wiiu/apps/</code> on the SD card.</li>
+      <li>Start Pac'N-Jump from the Aroma menu. D-pad or left stick steers, A confirms, B goes back, and Plus pauses. The GamePad touch screen works like a phone screen.</li>
+      <li>To steer by tilting the GamePad, turn TILT on in Options &gt; Controls.</li>
+    </ol>
+    <p class="small">If you got <code>pnj.pack</code> on its own, get <code>pacnjump.wuhb</code> from the <a href="https://github.com/heyjonanderson/PacNJumpNative/releases/latest">latest release</a> and put the pack in <code>wiiu/apps/pnj/</code>.</p>
+  </section>
+
+  <section data-ver="dreamcast" hidden>
+    <h2>Using the disc image</h2>
+    <p class="note">Tested in Flycast and on a real console (progressive and interlaced video on CRTs), and scores save to the VMU. Burned discs and PAL consoles have not been tried yet.</p>
+    <ol>
+      <li>Flycast: open <code>PacNJump.cdi</code> as a game.</li>
+      <li>Disc emulator on a real console (GDEMU, USB-GDROM and similar): copy it to the card or drive the way you would any other CDI.</li>
+      <li>A real disc: the image is a self-booting Audio/Data CDI (MIL-CD style). Burn it with software that writes DiscJuggler images, at a low speed.</li>
+    </ol>
+    <p>Building takes a minute or two on a computer, and longer on a phone.</p>
+  </section>
+
+  <p class="small" style="margin-top:32px">Windows, Mac, Linux, 3DS and Vita don't need this page: download them from the <a href="https://github.com/heyjonanderson/PacNJumpNative/releases/latest">latest release</a> and they read your APK themselves. The source for the game and this page is in the <a href="https://github.com/heyjonanderson/PacNJumpNative">repository</a>. This is a fan project and is not affiliated with Namco, Bandai Namco, Nintendo or Sega.</p>
 </main>
-<script type="module">
-import { buildApk } from './builder.js';
-const $ = (id) => document.getElementById(id);
-const drop = $('drop'), file = $('file'), logEl = $('log'), msg = $('msg'), dl = $('dl');
-let template = null, busy = false, url = null;
-
-fetch('template.apk').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-  .then((b) => { template = new Uint8Array(b); })
-  .catch(() => { msg.className = 'err'; msg.textContent = 'The app template could not be loaded, so nothing can be built right now.'; });
-
-const log = (m) => { const li = document.createElement('li'); li.textContent = m; logEl.appendChild(li); };
-async function run(f) {
-  if (busy || !f) return;
-  if (!template) { msg.className = 'err'; msg.textContent = 'The app template is not loaded yet.'; return; }
-  busy = true; logEl.textContent = ''; msg.className = ''; msg.textContent = 'Working...'; dl.hidden = true;
-  if (url) { URL.revokeObjectURL(url); url = null; }
-  try {
-    const orig = new Uint8Array(await f.arrayBuffer());
-    const out = await buildApk(orig, template, log);
-    url = URL.createObjectURL(new Blob([out], { type: 'application/vnd.android.package-archive' }));
-    dl.href = url; dl.download = 'PacNJump.apk'; dl.hidden = false;
-    msg.textContent = 'Done. ' + (out.length / 1048576).toFixed(1) + ' MB.';
-  } catch (e) { msg.className = 'err'; msg.textContent = e.message || String(e); }
-  busy = false;
-}
-drop.addEventListener('click', () => file.click());
-drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
-file.addEventListener('change', () => { run(file.files[0]); file.value = ''; });
-['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => run(e.dataTransfer.files[0]));
-window.addEventListener('dragover', (e) => e.preventDefault());
-window.addEventListener('drop', (e) => e.preventDefault());
-</script>
+<script type="module" src="build.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Nintendo DS game data (pnj_ds.pack) from a pnj.pack, which make_pack.py builds from your own APK.
 
-    python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack          needs numpy, Pillow, gcc and ffmpeg
+    python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack          needs numpy, Pillow and ffmpeg
     python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack --preview out_dir     also writes a PNG of every texture page
     python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack --extra misses.txt    adds source rectangles the DS build asked for and did not find
 
@@ -208,23 +208,38 @@ def build_page(stage, atlas, sheets, used, extra, preview):
     return out, lost, msg
 
 
-def record_cells():
-    here = os.path.dirname(os.path.abspath(__file__)); td = tempfile.mkdtemp(); exe = os.path.join(td, 'cells_c')
-    subprocess.check_call(['gcc', '-std=c99', '-O2', os.path.join(here, '..', 'core', 'pnj_core.c'), os.path.join(here, 'cells_c.c'), '-lm', '-o', exe])
+CELLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'nds_cells.txt')   # which animation cells to pack (web/nds_pack.js reads it too)
+
+
+def read_cells():
     used = {}
-    for l in subprocess.check_output([exe, '60000', '30']).decode().splitlines():
+    for l in open(CELLS):
         v = l.split()
-        if len(v) == 4: used.setdefault(int(v[0]), set()).add(tuple(int(x) for x in v[1:]))
+        if len(v) == 4 and not l.startswith('#'): used.setdefault(int(v[0]), set()).add(tuple(int(x) for x in v[1:]))
     return used
+
+
+def record_cells():
+    """Runs the core (tools/cells_c.c) and rewrites web/nds_cells.txt. Needs gcc, and the maps compiled in (tools/gen_maps.py) to see every item."""
+    here = os.path.dirname(os.path.abspath(__file__)); td = tempfile.mkdtemp(); exe = os.path.join(td, 'cells_c')
+    if not os.path.exists(os.path.join(here, '..', 'core', 'pnj_maps_data.h')): sys.exit('run tools/gen_maps.py your.apk first')
+    subprocess.check_call(['gcc', '-std=c99', '-O2', os.path.join(here, '..', 'core', 'pnj_core.c'), os.path.join(here, 'cells_c.c'), '-lm', '-o', exe])
+    out = subprocess.check_output([exe, '60000', '30']).decode()
+    head = ''.join(l for l in open(CELLS) if l.startswith('#'))
+    open(CELLS, 'w').write(head + out)
+    print('wrote %s: %d cells' % (CELLS, out.count('\n')))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('pack'); ap.add_argument('-o', '--out', default='pnj_ds.pack')
+    ap.add_argument('pack', nargs='?'); ap.add_argument('-o', '--out', default='pnj_ds.pack')
+    ap.add_argument('--record', action='store_true', help='re-record web/nds_cells.txt after a change to the core')
     ap.add_argument('--preview', help='folder for a PNG of each page'); ap.add_argument('--extra', help='file of "sheet x y w h" lines to add')
     ap.add_argument('--no-audio', action='store_true', help='skip the sounds (quick texture tests)')
     ap.add_argument('--music-rate', type=int, default=16000); ap.add_argument('--sfx-rate', type=int, default=22050)
     a = ap.parse_args()
+    if a.record: record_cells(); return
+    if not a.pack: ap.error('which pnj.pack?')
     ent = read_pack(a.pack)
     atlas = [tuple(int(v) for v in l.split()) for l in ent['meta/atlas.txt'].decode().splitlines() if len(l.split()) == 6]
     tw = {}
@@ -235,7 +250,7 @@ def main():
         for l in open(a.extra):
             v = l.split()
             if len(v) == 5: extra.add(tuple(int(x) for x in v))
-    used = record_cells()
+    used = read_cells()
     files = {k: v for k, v in ent.items() if k.startswith('maps/') or k.startswith('lang/') or k == 'meta/atlas.txt'}
     report = []; bad = 0
     for st in range(8):

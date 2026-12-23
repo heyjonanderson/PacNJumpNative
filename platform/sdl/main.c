@@ -951,7 +951,7 @@ EM_ASYNC_JS(void, web_raf, (void), { await new Promise(function (r) { requestAni
 static SDL_Sensor *tilt_sensor; static double tilt_f;
 static void tilt_sync(void) {
     if (SV.tilt && !tilt_sensor) {
-#if defined(PNJ_TILT_TEST) || defined(PNJ_WEB)
+#if defined(PNJ_TILT_TEST) || defined(PNJ_WEB) || defined(PNJ_WIIU)
         tilt_sensor = (SDL_Sensor *)1;
 #else
         if (!SDL_WasInit(SDL_INIT_SENSOR)) SDL_InitSubSystem(SDL_INIT_SENSOR);
@@ -960,7 +960,7 @@ static void tilt_sync(void) {
         SDL_free(ids);
 #endif
     } else if (!SV.tilt && tilt_sensor) {
-#if !defined(PNJ_TILT_TEST) && !defined(PNJ_WEB)
+#if !defined(PNJ_TILT_TEST) && !defined(PNJ_WEB) && !defined(PNJ_WIIU)
         SDL_CloseSensor(tilt_sensor);
 #endif
         tilt_sensor = NULL; tilt_f = 0;
@@ -972,6 +972,8 @@ static double tilt_read(void) {
     const char *e = getenv("PNJ_TILT_FAKE"); if (e) sscanf(e, "%f,%f", &d[0], &d[1]);
 #elif defined(PNJ_WEB)
     if (!pnj_web_accel(d)) return 0;
+#elif defined(PNJ_WIIU)
+    if (!pnj_wiiu_accel(d)) return 0;       /* the GamePad's, wiiu_sdl.h */
 #else
     if (!SDL_GetSensorData(tilt_sensor, d, 3)) return 0;
 #ifdef __ANDROID__

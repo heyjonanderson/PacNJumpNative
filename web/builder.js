@@ -34,6 +34,19 @@ function crc32(d) {
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
 
+// ---------- a plain zip (stored, no compression) for downloads with more than one file: [[path, bytes], ...] ----------
+export function zipStore(files) {
+  const local = [], central = []; let off = 0, clen = 0;
+  for (const [path, data] of files) {
+    const name = te.encode(path), crc = crc32(data);
+    const common = [w16(20), w16(0), w16(0), w16(0), w16(0x21), w32(crc), w32(data.length), w32(data.length), w16(name.length), w16(0)];
+    const l = cat(w32(0x04034b50), ...common, name);
+    const c = cat(w32(0x02014b50), w16(20), ...common, w16(0), w16(0), w16(0), w32(0), w32(off), name);
+    local.push(l, data); central.push(c); off += l.length + data.length; clen += c.length;
+  }
+  return cat(...local, ...central, w32(0x06054b50), w16(0), w16(0), w16(files.length), w16(files.length), w32(clen), w32(off), w16(0));
+}
+
 // ---------- zip reading ----------
 export function parseZip(d) {
   let eocd = -1;

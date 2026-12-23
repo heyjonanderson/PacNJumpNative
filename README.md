@@ -54,22 +54,22 @@ You need the Android version of the game, a file called `com.namcobandaigames.pa
 
 | I want to play on | Download or start here | What you need |
 | --- | --- | --- |
-| [Android phone or tablet](#android) | The [project page](https://heyjonanderson.github.io/PacNJumpNative/) builds an installable app from your APK | Android 7.0 or newer, 64-bit |
+| [Android phone or tablet](#android) | The [build page](https://heyjonanderson.github.io/PacNJumpNative/#android) builds an installable app from your APK | Android 7.0 or newer, 64-bit |
 | [Windows](#windows) | [`PacNJump-<version>-Windows-x64.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | Windows 10 or newer |
 | [Mac](#mac) | [`PacNJump-<version>-macOS-universal.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | Intel or Apple silicon |
 | [Linux and Steam Deck](#linux-and-steam-deck) | [`PacNJump-<version>-Linux-x64.tar.gz`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | 64-bit Linux |
 | [Nintendo 3DS](#nintendo-3ds) | [`PacNJump-<version>-3DS.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A 3DS with custom firmware |
 | [PS Vita](#ps-vita) | [`PacNJump-<version>-Vita.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A Vita with custom firmware |
 | [iPhone, iPad, or any browser](#in-a-browser-iphone-and-ipad) | The [play page](https://heyjonanderson.github.io/PacNJumpNative/play.html) builds the game data from your APK and runs the game | A recent browser. New, not tested on an iPhone yet |
-| [Wii U](#wii-u) | [`PacNJump-<version>-WiiU.zip`](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) | A Wii U with Aroma. New, not tested on a console yet |
-| [Nintendo DS](#nintendo-ds) | Built from your APK with the tools in this repo, no download yet | A DS or DSi with a flashcart. New, not tested on a DS yet |
-| [Sega Dreamcast](#sega-dreamcast) | The [Dreamcast page](https://heyjonanderson.github.io/PacNJumpNative/dreamcast.html) builds a disc image from your APK | Works on an emulator, or an ODE on a real console. Untested on burned disc, but should work! |
+| [Wii U](#wii-u) | The [build page](https://heyjonanderson.github.io/PacNJumpNative/#wiiu) builds the SD card files from your APK | A Wii U with Aroma. New, not tested on a console yet |
+| [Nintendo DS](#nintendo-ds) | The [build page](https://heyjonanderson.github.io/PacNJumpNative/#ds) builds a one-file ROM from your APK | A DS or DSi with a flashcart. New, not tested on a DS yet |
+| [Sega Dreamcast](#sega-dreamcast) | The [build page](https://heyjonanderson.github.io/PacNJumpNative/#dreamcast) builds a disc image from your APK | Works on an emulator, or an ODE on a real console. Untested on burned disc, but should work! |
 
 The downloads are all on the [latest release](https://github.com/heyjonanderson/PacNJumpNative/releases/latest) page, under Assets.
 
 #### Android
 
-1. On the phone, open the [project page](https://heyjonanderson.github.io/PacNJumpNative/).
+1. On the phone, open the [build page](%s#android) and pick **Android**.
 2. Tap the box, choose your APK, and wait a short while. When it says Done, tap **Download PacNJump.apk**.
 3. Open the downloaded file to install it. Android will ask you to allow installs from your browser or Files app the first time.
 4. Open Pac'N-Jump. The game data is already inside it, so there is nothing else to import.
@@ -126,25 +126,25 @@ It also runs in a desktop browser with the keyboard, a mouse, or a game controll
 
 You need a Wii U running [Aroma](https://aroma.foryour.cafe/). This port is basically untested: it has been built by CI and checked against the desktop build on a PC, but never run on a console, so expect rough edges.
 
-1. On a computer, run the Windows, Mac or Linux build once and drop your APK on its window (or run it with `--import your.apk`). That writes `pnj.pack` next to the program.
-2. Unzip `PacNJump-<version>-WiiU.zip` and copy `pacnjump.wuhb` to `sd:/wiiu/apps/` on the SD card.
-3. Make the folder `sd:/wiiu/apps/pnj/` and copy `pnj.pack` into it (the folder is `pnj`, not `pacnjump`). Your scores and settings are saved there too.
-4. Start Pac'N-Jump from the Aroma menu. The TV and the GamePad show the same picture, and the GamePad touch screen works like a phone screen. D-pad or left stick steers, A confirms, B goes back, and Plus pauses.
+1. On a computer, open the [build page](https://heyjonanderson.github.io/PacNJumpNative/#wiiu), pick **Wii U**, and drop your APK on it. Download `pacnjump-wiiu.zip`.
+2. Unzip it and copy `pacnjump.wuhb` and the `pnj` folder into `sd:/wiiu/apps/` on the SD card.
+3. Start Pac'N-Jump from the Aroma menu. The TV and the GamePad show the same picture, and the GamePad touch screen works like a phone screen. D-pad or left stick steers, A confirms, B goes back, and Plus pauses. To steer by tilting the GamePad, turn TILT on in Options > Controls.
+
+By hand: run the Windows, Mac or Linux build once with `--import your.apk` (or drop the APK on its window) to get `pnj.pack`, take `pacnjump.wuhb` from the release zip, and put them at `sd:/wiiu/apps/pnj/pnj.pack` and `sd:/wiiu/apps/pacnjump.wuhb`.
 
 #### Nintendo DS
 
-You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs. This port is basically untested: it has only run in a PC test harness, never on a DS, so expect rough edges. The release page has a DS zip with the ROM (it holds no game data) and a short txt. The DS cannot read an APK, so the game data is made on a PC first.
+You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs. This port is basically untested: it has only run in a PC test harness, never on a DS, so expect rough edges. The DS cannot read an APK, so the game data is made in your browser or on a PC first.
 
-1. On a PC, get this repo (Code > Download ZIP on GitHub, or `git clone`) and open a terminal in its folder. You need Python 3, gcc and ffmpeg, plus `pip install numpy pillow`.
-2. Run `python3 tools/make_pack.py your.apk`, which writes `pnj.pack`. Then run `python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack`, which cuts it down for the DS.
-3. Unzip `PacNJump-<version>-DS.zip` for `pacnjump.nds`. Pick one of these:
-   - Copy `pacnjump.nds` and `pnj_ds.pack` to the same folder on the flashcart's SD card. The game also looks for `pnj_ds.pack` in `/pacnjump/` and at the top of the card.
-   - Or make one file that carries its own data: `python3 tools/make_ndsrom.py pacnjump.nds pnj_ds.pack pacnjump_full.nds`, then copy `pacnjump_full.nds` to the SD card. Put it in the top folder, or in `/pacnjump`, `/nds`, `/roms`, `/games` or `/homebrew`.
-4. Start the ROM from the flashcart menu. Everything is on the touch screen, and L + Select swaps the two screens. Scores and settings are saved in the folder the pack was found in.
+1. On a computer, open the [build page](https://heyjonanderson.github.io/PacNJumpNative/#ds), pick **Nintendo DS**, and drop your APK on it. Download `pacnjump_full.nds`.
+2. Copy it to the flashcart's SD card: the top folder, or `/pacnjump`, `/nds`, `/roms`, `/games` or `/homebrew`.
+3. Start it from the flashcart menu. Everything is on the touch screen, and L + Select swaps the two screens. Scores and settings are saved in the same folder.
+
+By hand: you need this repo, Python 3 and ffmpeg, plus `pip install numpy pillow`. Run `python3 tools/make_pack.py your.apk`, then `python3 tools/make_ndspack.py pnj.pack -o pnj_ds.pack`. Put `pnj_ds.pack` next to `pacnjump.nds` from the release's DS zip, or join them with `python3 tools/make_ndsrom.py pacnjump.nds pnj_ds.pack pacnjump_full.nds`.
 
 #### Sega Dreamcast
 
-1. On a computer, open the [Dreamcast page](https://heyjonanderson.github.io/PacNJumpNative/dreamcast.html), drop your APK on it, and wait a minute or two. Download `PacNJump.cdi` when it finishes.
+1. On a computer, open the [build page](https://heyjonanderson.github.io/PacNJumpNative/#dreamcast), pick **Sega Dreamcast**, drop your APK on it, and wait a minute or two. Download `PacNJump.cdi` when it finishes.
 2. Play it in the [Flycast](https://github.com/flyinghead/flycast) emulator by opening the CDI as a game. On a real console, copy it to your disc emulator (GDEMU, MODE and similar) the way you would any other disc image.
 3. Your scores and settings are saved to the VMU. Burned discs and PAL consoles have not been tried yet.
 
@@ -192,7 +192,7 @@ The game is played by steering left and right. On a phone you drag a finger, on 
 
 - Keyboard: arrows or WASD, Enter or Space to select, P to pause, Esc to go back (quit on the title screen), R to restart, 1-8 to pick a stage, F11 or Alt+Enter for fullscreen. Everything except R, 1-8 and F11 can be remapped in Options > Controls > KEYS (two keys and one pad button per action).
 - Mouse: click buttons, drag to steer.
-- Tilt (Android and Vita): Options > Controls > TILT steers by tilting the device, and follows the screen when it is rotated.
+- Tilt (Android, Vita, Wii U GamePad and the browser build): Options > Controls > TILT steers by tilting the device, and follows the screen when it is rotated.
 - Touch: one finger steers. Two fingers hold left and right like the phone's digital pad. Mac trackpads count as a mouse, not touch.
 - Gamepad: d-pad or left stick, A to confirm, B to go back, Start to pause.
 - Title and game over screens: any key, button, click or tap continues. The prompt says "TOUCH SCREEN" or "PRESS ANYTHING" depending on the last input you used.
@@ -224,9 +224,15 @@ The power-up jingle is AAC. The builder asks the browser to decode it and falls 
 
 #### The Dreamcast builder
 
-`web/dreamcast.html` builds the pack the same way, then `web/dc_pack.js` turns it into a Dreamcast pack (sprite sheets become VQ-compressed textures, with the work spread over `web/dc_worker.js` workers). `web/dc_disc.js` then writes that pack into a ready-made disc image and recomputes the EDC and ECC for every sector it touches, so the result is the same disc `mkdcdisc` would have made.
+For the Dreamcast, the build page (`web/index.html` and `web/build.js`) builds the pack the same way, then `web/dc_pack.js` turns it into a Dreamcast pack (sprite sheets become VQ-compressed textures, with the work spread over `web/dc_worker.js` workers). `web/dc_disc.js` then writes that pack into a ready-made disc image and recomputes the EDC and ECC for every sector it touches, so the result is the same disc `mkdcdisc` would have made.
 
 The ready-made image (`pacnjump-dc.cdi` and its `.json`) comes from the Dreamcast workflow on the `dreamcast` branch. `pages.yml` copies the latest one into `web/dc/` when it deploys. `web/test_dcpack.mjs` and `web/test_dcdisc.mjs` check the JavaScript against the C tool and against `mkdcdisc`.
+
+#### The DS and Wii U builders
+
+`web/nds_pack.js` is the browser version of `tools/make_ndspack.py`: it cuts the pack down to one texture page per stage, converts the sounds to DS ADPCM, and appends the result to the DS ROM. It decodes Ogg with `web/vorbis.wasm` (stb_vorbis, built by `tools/vorbis_wasm/build.sh`). `web/test_ndspack.mjs` compares its output with the Python tool's. `web/nds_cells.txt` lists the animation cells both of them pack, and `python3 tools/make_ndspack.py --record` rewrites it after a change to the core.
+
+For the Wii U the page only needs the pack, and zips it with the `.wuhb`. `pages.yml` copies the DS ROM and the `.wuhb` from the latest builds on main into the site, falling back to the latest release.
 
 ### Building
 
@@ -258,8 +264,8 @@ platform/dc/     Dreamcast drawing on the PVR (dc_gfx.h) and the SDL calls it st
 platform/nds/    Nintendo DS: drawing on the 3D hardware across both screens (nds_gfx.h), ADPCM sound (nds_audio.h), and the SDL calls it stands in for (nds_sdl.h)
 platform/wiiu/   Wii U: wiiu_sdl.h puts SDL3's names over wiiu-sdl2, and the Makefile packs a .wuhb
 android/         Android Studio project (SDL Java glue, CMake into ../core, file picker activity)
-web/             the browser builders: builder.js (APK to pack to signed APK, client side), index.html, dreamcast.html, dc_pack.js, dc_disc.js, aac.wasm
-tools/           make_pack.py, dexatlas.py, gen_maps.py, parity scripts, aac_wasm/ (builds web/aac.wasm)
+web/             the browser builders: index.html and build.js (the build page), builder.js (APK to pack to signed APK), dc_pack.js, dc_disc.js, nds_pack.js, the player (play.html), and the .wasm decoders
+tools/           make_pack.py, dexatlas.py, gen_maps.py, parity scripts, aac_wasm/ and vorbis_wasm/ (build the web/*.wasm decoders)
 third_party/     SDL (submodule), stb (image and vorbis, public domain)
 ```
 
