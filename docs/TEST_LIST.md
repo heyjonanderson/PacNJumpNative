@@ -2,7 +2,7 @@
 
 What stands between here and a public release. A tick means it passed. This is a copy of the checklist as of 2026-12-22. Update it in a pull request as things get tested.
 
-Vita, 3DS and Dreamcast were tested for 0.9.0 and 0.9.1, so those checks are not repeated here. 0.9.3 is a preliminary release: DS, Wii U and iPhone are basically untested. Future platforms are in the README roadmap.
+Vita, 3DS and Dreamcast were tested for 0.9.0 and 0.9.1, so those checks are not repeated here. 0.9.4 is a preliminary release: DS, Wii U and iPhone are basically untested. Future platforms are in the README roadmap.
 
 **25 of 100 done, 0 problems.**
 
@@ -18,7 +18,7 @@ One page with a version picker, on the live site.
 
 ## Nintendo DS (0.9.3)
 
-Use 0.9.3, not 0.9.2. Pick Nintendo DS on the build page, drop your APK on it, and copy pacnjump_full.nds to the flashcart. Nothing here has run on a DS yet, so this is the first real test of the port.
+Use 0.9.3 or later. Pick Nintendo DS on the build page, drop your APK on it, and copy pacnjump_full.nds to the flashcart. Nothing here has run on a DS yet, so this is the first real test of the port.
 
 - [ ] The DS zip on the release page holds pacnjump.nds and README-DS.txt, and the steps in the txt work as written
 - [ ] One-file ROM boots from the flashcart and finds its own data with nothing else on the card
@@ -34,7 +34,7 @@ Use 0.9.3, not 0.9.2. Pick Nintendo DS on the build page, drop your APK on it, a
 
 ## Wii U (0.9.3)
 
-Use 0.9.3, not 0.9.2. Pick Wii U on the build page, drop your APK on it, and copy both items from the zip into sd:/wiiu/apps/. Nothing here has run on a console yet. If it says GAME DATA NOT FOUND, note the path it prints.
+Use 0.9.3 or later. Pick Wii U on the build page, drop your APK on it, and copy both items from the zip into sd:/wiiu/apps/. Nothing here has run on a console yet. If it says GAME DATA NOT FOUND, note the path it prints.
 
 - [ ] The Wii U zip holds pacnjump.wuhb and README-WiiU.txt, and the steps in the txt work as written
 - [ ] Icon and splash show in the Aroma menu and the game launches
@@ -155,7 +155,7 @@ The original Ally. Its panel has no HDR, so the SDR fallback is covered above.
 
 ## Steam Deck (a friend)
 
-Not a release blocker. Uses the Linux tar.gz. In Desktop Mode, drop the APK on the window (or run it with --import) so the pack sits next to the program. Then add it to Steam as a non-Steam game for Game Mode.
+Not a release blocker. Uses the Linux tar.gz from 0.9.4 or later (earlier ones would not start). In Desktop Mode, drop the APK on the window (or run it with --import) so the pack sits next to the program. Then add it to Steam as a non-Steam game for Game Mode.
 
 - [ ] Desktop Mode: the tar.gz launches, dropping the APK imports, and the jingle plays
 - [ ] Added as a non-Steam game: Game Mode launches it fullscreen on its own and finds the pack
@@ -168,7 +168,7 @@ Not a release blocker. Uses the Linux tar.gz. In Desktop Mode, drop the APK on t
 
 ## Linux desktop (a friend)
 
-No Linux machine on the desk, and CI only proves it builds. Hand the tar.gz to someone running Linux, or try WSL2 with WSLg (launch and audio only).
+No Linux machine on the desk, and CI only proves it builds. Hand the tar.gz (0.9.4 or later) to someone running Linux, or try WSL2 with WSLg (launch and audio only).
 
 - [ ] Launches on X11 or Wayland, audio works, dropping the APK imports
 - [ ] Fullscreen toggle in a real window manager

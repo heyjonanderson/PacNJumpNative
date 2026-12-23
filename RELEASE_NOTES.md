@@ -1,6 +1,6 @@
-# Pac'N-Jump native 0.9.3 (preliminary)
+# Pac'N-Jump native 0.9.4 (preliminary)
 
-**This is a hotfix for 0.9.2, and still a preliminary release.** If you downloaded the DS or Wii U version of 0.9.2, replace it with this one. The Nintendo DS version, the Wii U version, and the iPhone and iPad browser build are basically untested. The DS and Wii U builds have never run on a console, and the browser build has never run on an iPhone. Expect rough edges, and please report what you find.
+**This is a hotfix, and still a preliminary release.** If you have an earlier Linux version, or the DS or Wii U version of 0.9.2, replace it with this one. The Nintendo DS version, the Wii U version, and the iPhone and iPad browser build are basically untested. The DS and Wii U builds have never run on a console, and the browser build has never run on an iPhone. Expect rough edges, and please report what you find.
 
 A port of Pac'N-Jump (Namco, 2011), a mobile game that was pulled from the Android and iOS app stores. Portable C99 core with an SDL3 shell. All 8 stages, menus, help and achievements are in.
 
@@ -19,7 +19,12 @@ The release has none of the original game's art, sound or level data. You bring 
 | Sega Dreamcast | Pick Sega Dreamcast on the project page and drop your APK on it to get a CDI https://heyjonanderson.github.io/PacNJumpNative/#dreamcast | Real console with MODE, progressive and interlaced video on CRTs. VMU saves work. Burned discs and PAL consoles untested |
 | PS Vita | Download the Vita zip below, install the `.vpk` inside with VitaShell, then copy your APK into `ux0:data/jon/pnj/` | Vita3K, Real Vita |
 
-## What is new in 0.9.3
+## What is new in 0.9.4
+
+- Linux: it now starts on older systems, from about 2022 on. Every earlier Linux download needed the newest distros (glibc 2.43) and would not start on anything else, which likely includes the Steam Deck.
+- Nothing else changed. If you have 0.9.3 on another platform, you do not need this one.
+
+## What was new in 0.9.3
 
 - One build page for Android, the browser, DS, Wii U, and Dreamcast. Pick a version, drop your APK on it, and download the result. The DS and Wii U versions no longer need a PC program or any Python tools.
 - DS: the stylus works, the stage music comes back after a power-up instead of the jingle looping, pausing silences the music, the two screens should no longer flicker or trade halves, and closing the lid sleeps the console.
@@ -45,6 +50,6 @@ The release has none of the original game's art, sound or level data. You bring 
 - The Windows exe is unsigned, so SmartScreen may warn the first time. macOS needs the Open Anyway step on first launch.
 - The Help pages come from the original game, so they describe its phone controls (touch and tilt), including on the Dreamcast.
 - RecompLauncher support is new. It has not been tested in the launcher yet.
-- The fixes above were made by checking the code and in PC tests, not on the consoles. Tilt steering, the Wii U port, the DS port, and the browser build on an iPhone have not been tried on real hardware yet.
+- The 0.9.3 fixes were made by checking the code and in PC tests, not on the consoles. Tilt steering, the Wii U port, the DS port, and the browser build on an iPhone have not been tried on real hardware yet.
 - Platforms marked untested above should work, but nobody has tried them. Reports are welcome.
 
