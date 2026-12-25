@@ -2,7 +2,7 @@
 
 A fan port of Pac'N-Jump, Namco's 2011 phone game that has since been pulled from the Android and iOS app stores. It plays like the original, with all 8 stages, the menus, Help pages and achievements, and it runs on Windows, macOS, Linux, Android, Nintendo 3DS, PS Vita, and Sega Dreamcast.
 
-**You bring your own copy of the game.** This project has none of Namco's art, sound or levels in it. The first time you run it, it builds what it needs from the original Android APK file. That happens on your own device or in your own browser, and your APK is never uploaded anywhere.
+**You bring your own copy of the game.** This project has no in-game assets in it: no levels, sprites, sound, or music. The one exception is the icon and splash screen art, which uses the game's icon and title logo. The first time you run it, it builds what it needs from the original Android APK file. That happens on your own device or in your own browser, and your APK is never uploaded anywhere.
 
 ## Features
 
@@ -179,7 +179,6 @@ Reports from other hardware are welcome. Open an [issue](https://github.com/heyj
 - The analog stick steers like a d-pad for now. True analog control is [planned](#roadmap).
 - The Help pages come from the original game, so they describe its phone controls (touch and tilt) on every platform, including the Dreamcast.
 - The Windows app is not code-signed and the Mac app is only ad-hoc signed, so both show a warning the first time.
-- The 3DS icon is a redraw, not the original game's.
 
 ### macOS first launch
 
@@ -297,12 +296,12 @@ To compile the 42 maps into the binary for a personal build, run `python tools/g
 
 ### What is in the repo
 
-No art, sound, level data, sprite table or Help text. What is in the repo is the game's rules written as C (physics constants, platform and enemy generator tables, scoring) after watching how the original behaves, plus short UI labels and stage names.
+No in-game assets: no sprite sheets, sound, level data, sprite table, or Help text. The one exception is the icon and splash screen art (see [Credits](#credits)), which uses the game's icon and title logo. What is in the repo is the game's rules written as C (physics constants, platform and enemy generator tables, scoring) after watching how the original behaves, plus short UI labels and stage names.
 
 
 ## Roadmap
 
-**Now: 0.9.4, then testing.** Android, Windows, macOS, Linux, Nintendo 3DS, PS Vita, and Sega Dreamcast are in the release, along with preliminary Wii U, Nintendo DS, and iPhone versions that nobody has run on hardware yet. The work left is testing on more hardware (the original 3DS and 2DS, Steam Deck, PAL Dreamcasts) and getting to a 1.0. Also open: an icon on the 3DS that matches the Android app's (the repo cannot hold that art, so it would come from the player's own APK or be a close redraw), and PAL support on the Dreamcast, which needs a timing change because the game steps at 60 per second. A RecompLauncher manifest (launching plus in-launcher settings) is already in main and ships with the next release, once the launcher lists the project. The full checklist, with what has passed so far, is in [docs/TEST_LIST.md](docs/TEST_LIST.md).
+**Now: 0.9.4, then testing.** Android, Windows, macOS, Linux, Nintendo 3DS, PS Vita, and Sega Dreamcast are in the release, along with preliminary Wii U, Nintendo DS, and iPhone versions that nobody has run on hardware yet. The work left is testing on more hardware (the original 3DS and 2DS, Steam Deck, PAL Dreamcasts) and getting to a 1.0. Also open: PAL support on the Dreamcast, which needs a timing change because the game steps at 60 per second. A RecompLauncher manifest (launching plus in-launcher settings) is already in main and ships with the next release, once the launcher lists the project. The full checklist, with what has passed so far, is in [docs/TEST_LIST.md](docs/TEST_LIST.md).
 
 **Later, on the current platforms:** Windows code signing (see below), language select (the pack already carries every language file), tilt input (the original was tilt-controlled), foldable and two-screen Android phones, a 32-bit Android build.
 
@@ -329,6 +328,10 @@ The Windows exe is built from this repo by GitHub Actions (`.github/workflows/de
 
 Privacy: this program will not transfer any information to other networked systems unless specifically requested by the user.
 
+## Credits
+
+- [BetterWinds](https://github.com/BetterWinds) made the Vita LiveArea art ([#1](https://github.com/heyjonanderson/PacNJumpNative/pull/1)). The Wii U, 3DS, DS, and browser icons and splash screens are made from it with `tools/make_splash.py`.
+
 ## License
 
-MIT, for the code in this repo (see LICENSE). It does not cover the original game, which belongs to its owners. Not affiliated with Namco or Bandai Namco.
+MIT, for the code in this repo (see LICENSE). It does not cover the icon and splash screen art, or the original game, which belongs to its owners. Not affiliated with Namco or Bandai Namco.

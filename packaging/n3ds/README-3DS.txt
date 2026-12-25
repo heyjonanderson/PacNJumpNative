@@ -1,7 +1,7 @@
 Pac'N-Jump (native port) for the Nintendo 3DS
 
-This has none of the original game's art or sound. It builds them from your own copy of the original
-Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
+This has no in-game assets in it, only the icon and splash art (by BetterWinds). It builds
+the rest from your own copy of the original Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
 
 You need a 3DS running custom firmware and a CIA installer such as FBI. A New 3DS XL is tested. The original
 3DS and the 2DS have not been tried.

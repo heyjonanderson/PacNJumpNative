@@ -23,7 +23,7 @@ CC      := arm-none-eabi-gcc
 all: $(TARGET).nds
 
 $(TARGET).nds: $(TARGET).elf
-	ndstool -c $@ -9 $< -7 $(CALICO)/bin/ds7_maine.elf -b $(CALICO)/share/nds-icon.bmp "Pac'N-Jump;native port $(VERSION);needs the game data pack"
+	ndstool -c $@ -9 $< -7 $(CALICO)/bin/ds7_maine.elf -b ../../packaging/nds/icon.bmp "Pac'N-Jump;native port $(VERSION);needs the game data pack"
 
 $(TARGET).elf: main.o pnj_core.o
 	$(CC) $(LDFLAGS) $^ $(LIBS) -o $@

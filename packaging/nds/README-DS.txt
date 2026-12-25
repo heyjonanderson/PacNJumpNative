@@ -1,7 +1,7 @@
 Pac'N-Jump (native port) for the Nintendo DS
 
-This has none of the original game's art or sound. The game data is cut down for the DS from your own copy
-of the original Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
+This has no in-game assets in it, only the icon (from art by BetterWinds). The game data is cut
+down for the DS from your own copy of the original Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
 
 Very little testing: this has only run in a PC test harness and has not been tried on a DS yet, so expect
 rough edges. You need a DS, DS Lite or DSi with a flashcart that runs homebrew ROMs.

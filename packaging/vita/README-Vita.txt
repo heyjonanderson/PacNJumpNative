@@ -1,7 +1,7 @@
 Pac'N-Jump (native port) for the PS Vita
 
-This has none of the original game's art or sound. It builds them from your own copy of the original
-Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
+This has no in-game assets in it, only the icon and splash art (by BetterWinds). It builds
+the rest from your own copy of the original Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
 
 You need a Vita running custom firmware with VitaShell installed. It is tested in Vita3K and on a real Vita.
 
