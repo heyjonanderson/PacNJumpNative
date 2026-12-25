@@ -4,7 +4,7 @@
 
 A port of Pac'N-Jump (Namco, 2011), a mobile game that was pulled from the Android and iOS app stores. Portable C99 core with an SDL3 shell. All 8 stages, menus, help and achievements are in.
 
-The release has no in-game assets in it: no levels, sprites, sound, or music. The one exception is the icon and splash screen art, which uses the game's icon and title logo. You bring your own copy of the original Android APK (`com.namcobandaigames.pacnjump_and.apk`) and the game builds its data file from it, on the device or in your browser. If you misplaced your APK, someone on the INTERNET may have ARCHIVED it.
+The release has no in-game assets in it: no levels, sprites, sound, or music. You bring your own copy of the original Android APK (`com.namcobandaigames.pacnjump_and.apk`) and the game builds its data file from it, on the device or in your browser. If you misplaced your APK, someone on the INTERNET may have ARCHIVED it.
 
 ## Platforms
 

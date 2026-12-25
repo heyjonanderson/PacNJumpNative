@@ -1,7 +1,7 @@
 Pac'N-Jump (native port) for the Nintendo 3DS
 
-This has no in-game assets in it, only the icon and splash art (by BetterWinds). It builds
-the rest from your own copy of the original Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
+This has no in-game assets in it. It builds them from your own copy of the original
+Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
 
 You need a 3DS running custom firmware and a CIA installer such as FBI. A New 3DS XL is tested. The original
 3DS and the 2DS have not been tried.
@@ -20,3 +20,4 @@ The game's data and your scores are kept in SD:/3ds/pacnjump/.
 
 Project page and source: https://github.com/heyjonanderson/PacNJumpNative
 MIT license for the code. It does not cover the original game. Not affiliated with Namco or Bandai Namco.
+Icon and splash art by BetterWinds.

@@ -1,6 +1,6 @@
 Pac'N-Jump (native port) for the Nintendo DS
 
-This has no in-game assets in it, only the icon (from art by BetterWinds). The game data is cut
+This has no in-game assets in it. The game data is cut
 down for the DS from your own copy of the original Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
 
 Very little testing: this has only run in a PC test harness and has not been tried on a DS yet, so expect
@@ -22,3 +22,4 @@ By hand, without the page
 
 Then start the ROM from the flashcart menu. Everything is on the touch screen. L + Select swaps the two screens.
 Scores and settings are saved in the folder the data was found in.
+Icon from art by BetterWinds.

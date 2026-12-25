@@ -1,7 +1,7 @@
 Pac'N-Jump (native port) for the Wii U
 
-This has no in-game assets in it, only the icon and splash art (by BetterWinds). It builds
-the rest from your own copy of the original Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
+This has no in-game assets in it. It builds them from your own copy of the original
+Pac'N-Jump Android APK (com.namcobandaigames.pacnjump_and.apk).
 
 You need a Wii U with Aroma. Basically untested: it has never run on a console, so expect rough edges.
 
@@ -21,3 +21,4 @@ Your settings and scores (pnj.sav) are kept next to pnj.pack.
 The TV and the GamePad show the same picture. The GamePad touch screen works like a phone screen.
 Controls: D-pad or left stick to steer, A to confirm, B to go back, Plus to pause.
 Tilt: turn TILT on in Options > Controls to steer by tilting the GamePad. TILT FLIPPED reverses it.
+Icon and splash art by BetterWinds.

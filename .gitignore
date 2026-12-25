@@ -1,4 +1,4 @@
-# No in-game assets go in this repo: sprites, sound, maps, the APK, or anything derived from them. The icon and splash art is the one exception (see Credits in the README).
+# No in-game assets go in this repo: sprites, sound, maps, the APK, or anything derived from them.
 assets/
 proto/
 *.apk
